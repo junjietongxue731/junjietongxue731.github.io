@@ -4530,10 +4530,6 @@
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.78) 100%) !important;
     }
 
-    html.is-mobile-landscape .dev-cover-screen-slot {
-      display: none !important;
-    }
-
     html.is-mobile-landscape .dev-cover-word-sharp,
     html.is-mobile-landscape .dev-cover-word-blur,
     html.is-mobile-landscape .dev-cover-word-blur .pblur-base,
@@ -4559,6 +4555,71 @@
 
     html.is-mobile-landscape .work-slide.is-active {
       display: block !important;
+    }
+
+    /* Mobile landscape layout polish: Slide 03 (#work-g123) spacing & Footer centered balance */
+    @media (orientation: landscape) and (max-height: 540px) {
+      html.is-mobile-landscape .g123-cover-frame {
+        width: 100%;
+      }
+      html.is-mobile-landscape .g123-cover-logo,
+      html.is-mobile-landscape .g123-cover-title,
+      html.is-mobile-landscape .g123-cover-caption {
+        left: 6%;
+      }
+      html.is-mobile-landscape .g123-cover-logo {
+        top: 14%;
+        width: 44px;
+        min-width: 44px;
+      }
+      html.is-mobile-landscape .g123-cover-title {
+        top: 34%;
+        gap: 4px;
+      }
+      html.is-mobile-landscape .g123-title-line {
+        font-size: clamp(26px, 4.2vw, 40px);
+      }
+      html.is-mobile-landscape .g123-cover-caption {
+        bottom: 11%;
+        font-size: 11px;
+      }
+      html.is-mobile-landscape .g123-phone-parallax--front {
+        left: 53%;
+        width: 21%;
+        bottom: -16px;
+      }
+      html.is-mobile-landscape .g123-phone-parallax--back {
+        left: 71%;
+        width: 21%;
+        bottom: -16px;
+      }
+
+      /* Footer: pull left & right columns inward toward center instead of pinning to outer edges */
+      html.is-mobile-landscape .footer-section {
+        padding: 48px 0 24px;
+      }
+      html.is-mobile-landscape .footer-left {
+        grid-column: 2 / 6;
+        align-items: flex-end;
+        text-align: right;
+        gap: 16px;
+      }
+      html.is-mobile-landscape .footer-payoff {
+        font-size: clamp(24px, 3.4vw, 36px);
+      }
+      html.is-mobile-landscape .footer-ctas {
+        justify-content: flex-end;
+      }
+      html.is-mobile-landscape .footer-right {
+        grid-column: 8 / 12;
+        gap: 16px;
+      }
+      html.is-mobile-landscape .footer-big-links a {
+        font-size: clamp(20px, 2.8vw, 30px);
+      }
+      html.is-mobile-landscape .footer-bottom {
+        padding: 16px 8% 0;
+      }
     }
 
     html.is-mobile-landscape .custom-cursor,
@@ -6326,6 +6387,9 @@
           slide.classList.toggle('is-active', i === committedSlide);
           slide.classList.toggle('is-under', i === underSlide && i !== committedSlide);
         });
+        if (committedSlide === 1 && typeof updateDevCoverHomography === 'function') {
+          requestAnimationFrame(updateDevCoverHomography);
+        }
         worksPagerBtns.forEach((btn, i) => {
           btn.classList.toggle('is-active', i === Math.max(0, committedSlide));
         });
