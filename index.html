@@ -1865,14 +1865,20 @@
     }
 
     .d-product-iframe {
-      width: 100%;
-      height: 100%;
+      width: 1260px;
+      height: 701px;
       border: 0;
       display: block;
-      object-fit: cover;
-      object-position: top left;
+      transform-origin: top left;
       pointer-events: none;
       background: transparent;
+    }
+
+    img.d-product-iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top left;
     }
 
     /* Anchor foreground meadow by its top relative to viewport bottom so the taller
@@ -2582,10 +2588,6 @@
       display: block;
       width: 100%;
       flex: 1;
-      min-height: 0;
-      height: 0;
-      object-fit: cover;
-      object-position: top center;
       border: 0;
       background: #010101;
       overflow: hidden;
@@ -4709,31 +4711,15 @@
           <line x1="24" y1="34" x2="24" y2="39"></line>
         </svg>
         <p class="rotate-hint-title">建议使用电脑端访问</p>
-        <p class="rotate-hint-desc">以获得最佳交互动效与完整作品体验，手机端请横屏浏览</p>
-        <button type="button" class="rotate-hint-skip" id="rotateHintSkip">继续浏览</button>
+        <p class="rotate-hint-desc">以获得最佳交互动效与完整作品体验；移动端请关闭竖屏锁定并横屏浏览</p>
       `;
       document.body.appendChild(overlay);
-
-      let dismissed = false;
-      try { dismissed = sessionStorage.getItem('skipRotateHint') === '1'; } catch {}
 
       function syncRotateHint() {
         const w = window.innerWidth || document.documentElement.clientWidth;
         const h = window.innerHeight || document.documentElement.clientHeight;
-        const show = !dismissed && h > w;
-        overlay.classList.toggle('is-visible', show);
+        overlay.classList.toggle('is-visible', h > w);
       }
-
-      overlay.querySelector('#rotateHintSkip').addEventListener('click', () => {
-        dismissed = true;
-        try { sessionStorage.setItem('skipRotateHint', '1'); } catch {}
-        overlay.classList.remove('is-visible');
-        try {
-          if (screen.orientation && typeof screen.orientation.lock === 'function') {
-            screen.orientation.lock('landscape').catch(() => {});
-          }
-        } catch {}
-      });
 
       syncRotateHint();
       window.addEventListener('resize', syncRotateHint, { passive: true });
@@ -5146,14 +5132,14 @@
               </div>
               <div class="d-product-glass-bg" id="dLayerGlassBg" aria-hidden="true"></div>
               <div class="d-layer-product" id="dLayerProduct">
-                <img
+                <iframe
                   class="d-product-iframe"
                   id="dProductIframe"
-                  src="./assets/covers/d-cover-preview.webp?v=2"
-                  alt="D System Doraemon 产品界面预览"
-                  loading="lazy"
-                  decoding="async"
-                />
+                  data-src="./D/after-app/index.html"
+                  title="D System Doraemon 实时产品界面"
+                  scrolling="no"
+                  tabindex="-1"
+                ></iframe>
               </div>
               <img class="d-layer-fg" id="dLayerFg" src="./D/%E5%89%8D%E6%99%AF.webp?v=2" alt="" />
             </div>
@@ -5190,7 +5176,27 @@
               </div>
               <div class="dev-cover-monitor-wrap">
                 <div class="dev-cover-monitor-bg" aria-hidden="true">
-                  <img src="./DEV/assets/hero/monitor-baked.webp?v=2" alt="G123 Developer Portal 3D 展示" loading="lazy" decoding="async" />
+                  <img id="devCoverMonitorImg" src="./DEV/assets/hero/屏幕截图.webp" alt="G123 Developer Portal 3D 展示" />
+                </div>
+                <div class="dev-cover-screen-slot" id="devCoverScreenSlot">
+                  <div class="dev-cover-live-browser" id="devCoverLiveBrowser">
+                    <div class="dev-cover-chrome" aria-hidden="true">
+                      <div class="dev-cover-chrome-left">
+                        <span class="dev-cover-dot dev-cover-dot--red"></span>
+                        <span class="dev-cover-dot dev-cover-dot--yellow"></span>
+                        <span class="dev-cover-dot dev-cover-dot--green"></span>
+                      </div>
+                      <div class="dev-cover-url">G123 Developer.JP</div>
+                      <div></div>
+                    </div>
+                    <iframe
+                      class="dev-cover-iframe"
+                      id="devCoverIframe"
+                      data-src="./DEV/demo/G123开发者平台.html"
+                      title="G123 Developer Portal 实景预览"
+                      tabindex="-1"
+                    ></iframe>
+                  </div>
                 </div>
               </div>
             </div>
@@ -6031,11 +6037,56 @@
       const dLayerFlower3 = document.getElementById('dLayerFlower3');
       const dLayerGlassBg = document.getElementById('dLayerGlassBg');
       const dLayerProduct = document.getElementById('dLayerProduct');
+      const dProductIframe = document.getElementById('dProductIframe');
       const dLayerFg = document.getElementById('dLayerFg');
-
-      // Exact 3D Homography projection for Slide 02 (#work-dev) matching DEV/app.js
+      const devCoverMonitorImg = document.getElementById('devCoverMonitorImg');
       const devCoverScreenSlot = document.getElementById('devCoverScreenSlot');
       const devCoverLiveBrowser = document.getElementById('devCoverLiveBrowser');
+      const devCoverIframe = document.getElementById('devCoverIframe');
+
+      if (isTouchMobile) {
+        // Mobile only: use sharp pre-rendered WebP plates to keep iOS Safari 0-crash
+        if (dProductIframe && dProductIframe.parentNode) {
+          const dImg = document.createElement('img');
+          dImg.className = 'd-product-iframe';
+          dImg.src = './assets/covers/d-cover-preview.webp?v=2';
+          dImg.alt = 'D System Doraemon 产品界面预览';
+          dImg.loading = 'lazy';
+          dImg.decoding = 'async';
+          dProductIframe.parentNode.replaceChild(dImg, dProductIframe);
+        }
+        if (devCoverMonitorImg) {
+          devCoverMonitorImg.src = './DEV/assets/hero/monitor-baked.webp?v=2';
+        }
+        if (devCoverScreenSlot) {
+          devCoverScreenSlot.remove();
+        }
+      } else {
+        // Desktop Web: 100% original live iframes + 3D homography
+        if (dProductIframe && dProductIframe.dataset.src) {
+          dProductIframe.src = dProductIframe.dataset.src;
+        }
+        if (devCoverIframe && devCoverIframe.dataset.src) {
+          devCoverIframe.src = devCoverIframe.dataset.src;
+        }
+        function scaleDProductIframe() {
+          if (!dLayerProduct || !dProductIframe) return;
+          const w = dLayerProduct.clientWidth;
+          const h = dLayerProduct.clientHeight;
+          if (w > 0 && h > 0) {
+            dProductIframe.style.transform = `scale(${w / 1260}, ${h / 701})`;
+          }
+        }
+        if (dLayerProduct && dProductIframe) {
+          if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(scaleDProductIframe).observe(dLayerProduct);
+          }
+          window.addEventListener('resize', scaleDProductIframe);
+          scaleDProductIframe();
+        }
+      }
+
+      // Exact 3D Homography projection for Slide 02 (#work-dev) matching DEV/app.js (desktop only)
       const DEV_NORM_CORNERS = [
         [512.4 / 3744, 15.7 / 1798],
         [3149.7 / 3744, 26.3 / 1798],
