@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design System Preview: CTW.inc（暗 / 亮对比）</title>
+<link rel="preconnect" href="https://ctw.inc">
+<link rel="stylesheet" href="https://ctw.inc/fonts/inter/inter.css">
+<style>
+  :root {
+    /* 公式バンドル（style.DinkokIo.css @theme）から抽出 */
+    --color-black: #000;
+    --color-white: #fff;
+    --color-main-bg: #010101;
+    --color-primary: #04ccff;
+    --color-primary-90: #04ccffe6;
+    --color-primary-80: #04ccffcc;
+    --color-text: #fff;
+    --color-error: #ff4d4f;
+    --color-surface-elevated: #1a1a1a;
+    --color-surface-elevated-2: #2a2a2a;
+    --color-surface-muted: #222;
+    --color-neutral-mid: #575757;
+    --color-border-light: #dcdcdc;
+    --color-border-muted: #bfbfbf;
+    --color-gray-400: #99a1af;
+    --color-gray-500: #6a7282;
+    --color-gray-600: #4a5565;
+    --color-gray-700: #364153;
+    --color-gray-800: #1e2939;
+    --glassmorphism-bg: #ffffff1a;
+    --glassmorphism-border: #ffffff14;
+    --stock-card-bg: #0003;
+    --white-12: #ffffff1f;
+    --white-8: #ffffff14;
+    --white-6: #ffffff0f;
+    --white-60: #ffffff99;
+    --white-80: #ffffffe6;
+    --card-bg: linear-gradient(192deg, #ffffff14 14.39%, #ffffff0f 28.64%, #ffffff0f 71.36%, #ffffff14 85.61%);
+    --section-card-bg: linear-gradient(291deg, var(--color-main-bg) 27.23%, #010101cc 49.92%, #010101c2 72.77%);
+
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --spacing: .25rem;
+    --spacing-1: .25rem;
+    --spacing-2: .5rem;
+    --spacing-3: .75rem;
+    --spacing-4: 1rem;
+    --spacing-5: 1.25rem;
+    --spacing-6: 1.5rem;
+    --spacing-8: 2rem;
+    --spacing-12: 3rem;
+    --radius-sm: .25rem;
+    --radius-lg: .5rem;
+    --radius-xl: .75rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
+    --radius-4xl: 2rem;
+    --text-xs: .75rem;
+    --text-sm: .875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-4xl: 2.25rem;
+    --text-5xl: 3rem;
+    --text-6xl: 3.75rem;
+    --text-display-sm: 2rem;
+    --text-display-md: 3.5rem;
+    --text-display-lg: 5.875rem;
+    --text-display-xl: 7.75rem;
+    --font-weight-light: 300;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-black: 900;
+    --leading-tight: 1.25;
+    --leading-relaxed: 1.625;
+    --ease-out: cubic-bezier(0, 0, .2, 1);
+    --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+    --duration: .15s;
+    --duration-slow: .3s;
+  }
+
+  /* 壳层：暗色（默认）— 对齐公式サイト main-bg */
+  html[data-theme="dark"] {
+    --shell-bg-page: var(--color-main-bg);
+    --shell-bg-nav: var(--color-main-bg);
+    --shell-bg-hero: var(--color-main-bg);
+    --shell-text: var(--color-text);
+    --shell-text-muted: var(--white-60);
+    --shell-border-strong: var(--glassmorphism-border);
+    --shell-panel-bg: var(--glassmorphism-bg);
+    --shell-panel-border: var(--glassmorphism-border);
+    --shell-nav-brand: var(--color-white);
+    --shell-nav-link: var(--white-80);
+    --shell-nav-link-hover: var(--color-white);
+    --shell-card-hover: var(--white-12);
+    --shell-form-bg: var(--color-surface-elevated);
+    --shell-form-text: var(--color-text);
+    --shell-form-border: var(--glassmorphism-border);
+    --shell-footer-bg: var(--color-main-bg);
+    --shell-footer-link: var(--color-primary);
+    --shell-code-em: var(--color-primary);
+    --text-main: var(--color-text);
+    --text-muted: var(--white-60);
+    --theme-toggle-active-bg: var(--color-primary);
+    --theme-toggle-active-fg: var(--color-main-bg);
+  }
+
+  /* 壳层：亮色 — 反転プレビュー（公式サイトはダーク優先） */
+  html[data-theme="light"] {
+    --shell-bg-page: #f5f7fa;
+    --shell-bg-nav: var(--color-white);
+    --shell-bg-hero: #eef2f6;
+    --shell-text: var(--color-main-bg);
+    --shell-text-muted: var(--color-gray-600);
+    --shell-border-strong: #e5e7eb;
+    --shell-panel-bg: var(--color-white);
+    --shell-panel-border: #e5e7eb;
+    --shell-nav-brand: var(--color-main-bg);
+    --shell-nav-link: var(--color-gray-600);
+    --shell-nav-link-hover: var(--color-main-bg);
+    --shell-card-hover: var(--color-gray-400);
+    --shell-form-bg: var(--color-white);
+    --shell-form-text: var(--color-main-bg);
+    --shell-form-border: #d1d5db;
+    --shell-footer-bg: var(--color-white);
+    --shell-footer-link: #0288b0;
+    --shell-code-em: #0288b0;
+    --text-main: var(--color-main-bg);
+    --text-muted: var(--color-gray-600);
+    --theme-toggle-active-bg: var(--color-primary);
+    --theme-toggle-active-fg: var(--color-main-bg);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--shell-bg-page);
+    color: var(--shell-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-normal);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .theme-toggle {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 300;
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: 9999px;
+    border: 1px solid var(--shell-border-strong);
+    background: var(--shell-bg-nav);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.24);
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+  }
+  .theme-toggle button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--shell-nav-link);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .theme-toggle button:hover { color: var(--shell-nav-brand); }
+  .theme-toggle button[aria-pressed="true"] {
+    background: var(--theme-toggle-active-bg);
+    color: var(--theme-toggle-active-fg);
+  }
+  .theme-toggle__sep {
+    width: 1px;
+    background: var(--shell-border-strong);
+    align-self: stretch;
+  }
+
+  html[data-theme="light"] .only-dark { display: none !important; }
+  html[data-theme="dark"] .only-light { display: none !important; }
+
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--spacing-4) var(--spacing-8);
+    padding-right: calc(var(--spacing-8) + 140px);
+    background: var(--shell-bg-nav);
+    border-bottom: 1px solid var(--shell-border-strong);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  @media (max-width: 768px) {
+    .nav { padding-right: var(--spacing-8); }
+  }
+  .nav-brand { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--shell-nav-brand); text-decoration: none; letter-spacing: -0.28px; }
+  .nav-links { display: flex; gap: var(--spacing-6); list-style: none; }
+  .nav-links a {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--shell-nav-link);
+    text-decoration: none;
+    padding: 0 var(--spacing-4);
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-2xl);
+    transition: background var(--duration-slow), color var(--duration-slow), transform var(--duration-slow);
+  }
+  .nav-links a:hover { color: var(--shell-nav-link-hover); background: var(--white-12); }
+  html[data-theme="light"] .nav-links a:hover { background: rgba(1,1,1,0.06); }
+  .nav-cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--color-white);
+    color: var(--color-main-bg);
+    border: 1px solid var(--color-white);
+    padding: 6px 24px;
+    border-radius: var(--radius-3xl);
+    min-height: 2rem;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    transition: background var(--duration-slow), color var(--duration-slow), transform var(--duration-slow);
+  }
+  .nav-cta:hover { background: var(--color-primary); border-color: var(--color-primary); }
+  .nav-cta:active { transform: scale(0.9); }
+
+  .hero {
+    padding: var(--spacing-8) var(--spacing-8) 5rem;
+    text-align: center;
+    background: var(--shell-bg-hero);
+    transition: background 0.2s;
+  }
+  .hero h1 {
+    font-size: var(--text-5xl);
+    font-weight: var(--font-weight-black);
+    line-height: var(--leading-tight);
+    color: var(--shell-text);
+    margin-bottom: var(--spacing-3);
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-normal);
+    line-height: var(--leading-relaxed);
+    color: var(--shell-text-muted);
+    max-width: 42rem;
+    margin: 0 auto var(--spacing-6);
+  }
+  .hero code.inline-code {
+    background: var(--white-12);
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9em;
+    color: var(--color-primary);
+    font-family: var(--font-mono);
+  }
+  html[data-theme="light"] .hero code.inline-code {
+    background: rgba(4, 204, 255, 0.12);
+    color: #0288b0;
+  }
+  .hero-buttons { display: flex; gap: var(--spacing-3); justify-content: center; flex-wrap: wrap; }
+
+  .btn-cta-white {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--color-white);
+    background: var(--color-white);
+    color: var(--color-main-bg);
+    padding: 12px 32px;
+    border-radius: var(--radius-3xl);
+    min-width: 150px;
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--duration-slow), transform var(--duration-slow);
+  }
+  .btn-cta-white:hover { background: var(--color-primary); border-color: var(--color-primary); }
+  .btn-cta-white:active { transform: scale(0.9); }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--shell-nav-link);
+    padding: 0 var(--spacing-4);
+    height: 2rem;
+    border-radius: var(--radius-2xl);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: background var(--duration-slow), color var(--duration-slow), transform var(--duration-slow);
+  }
+  .btn-ghost:hover { background: var(--white-12); color: var(--shell-nav-brand); }
+  html[data-theme="light"] .btn-ghost:hover { background: rgba(1,1,1,0.06); }
+  .btn-ghost:active { transform: scale(0.9); }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid transparent;
+    background: var(--color-primary);
+    color: var(--color-main-bg);
+    padding: 10px 20px;
+    border-radius: var(--radius-3xl);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: background var(--duration-slow), transform var(--duration-slow);
+  }
+  .btn-primary:hover { background: var(--color-primary-90); }
+  .btn-primary:active { transform: scale(0.9); background: var(--color-primary-80); }
+
+  .btn-glass {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--glassmorphism-bg);
+    border: 1px solid var(--glassmorphism-border);
+    backdrop-filter: blur(20px);
+    color: var(--color-white);
+    padding: 10px 20px;
+    border-radius: var(--radius-3xl);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: background var(--duration-slow), border-color var(--duration-slow);
+  }
+  .btn-glass:hover { background: var(--white-12); border-color: var(--color-white); }
+  html[data-theme="light"] .btn-glass {
+    background: rgba(1,1,1,0.06);
+    border-color: rgba(1,1,1,0.08);
+    color: var(--color-main-bg);
+  }
+
+  .section { padding: var(--spacing-8) var(--spacing-8); max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--shell-text-muted);
+    text-transform: uppercase;
+    margin-bottom: var(--spacing-2);
+    letter-spacing: 0.5px;
+  }
+  .section-title {
+    font-size: var(--text-4xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-tight);
+    margin-bottom: var(--spacing-6);
+    color: var(--shell-text);
+  }
+  .section-divider { border: none; border-top: 1px solid var(--shell-border-strong); margin: 0; }
+
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: var(--spacing-3); margin-bottom: var(--spacing-6); }
+  .color-swatch { border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--shell-panel-border); background: var(--shell-panel-bg); transition: background 0.2s, border-color 0.2s; backdrop-filter: blur(12px); }
+  .color-swatch-block { height: 72px; width: 100%; }
+  .color-swatch-info { padding: 10px 12px; }
+  .color-swatch-name { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); margin-bottom: 2px; color: var(--shell-text); letter-spacing: -0.13px; }
+  .color-swatch-hex { font-size: var(--text-xs); color: var(--shell-text-muted); font-family: var(--font-mono); }
+  .color-swatch-role { font-size: 10px; color: var(--color-gray-500); margin-top: 3px; }
+  .color-group-label { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--shell-text-muted); letter-spacing: -0.28px; margin: var(--spacing-6) 0 10px; }
+
+  .type-sample { margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--shell-border-strong); }
+  .type-sample:last-child { border-bottom: none; }
+  .type-meta { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--font-weight-medium); color: var(--shell-text-muted); margin-top: 8px; }
+
+  .button-row { display: flex; gap: var(--spacing-4); flex-wrap: wrap; align-items: center; }
+  .button-item { text-align: center; }
+  .button-label { font-size: var(--text-xs); font-weight: var(--font-weight-medium); color: var(--shell-text-muted); margin-top: 8px; max-width: 140px; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius-3xl);
+    padding: var(--spacing-6);
+    border: 1px solid var(--glassmorphism-border);
+    backdrop-filter: blur(20px);
+    transition: border-color 0.2s, background 0.2s, transform var(--duration-slow);
+  }
+  html[data-theme="light"] .card {
+    background: var(--shell-panel-bg);
+    border-color: var(--shell-panel-border);
+    backdrop-filter: none;
+  }
+  .card:hover { border-color: var(--shell-card-hover); }
+  .card h3 { font-size: var(--text-xl); font-weight: var(--font-weight-semibold); letter-spacing: -0.24px; margin-bottom: 8px; color: var(--shell-text); }
+  .card p { font-size: var(--text-sm); color: var(--shell-text-muted); line-height: 1.6; letter-spacing: -0.165px; }
+  .card-badge {
+    display: inline-block;
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+    padding: 2px 10px;
+    border-radius: 9999px;
+    margin-bottom: 12px;
+    background: var(--glassmorphism-bg);
+    color: var(--color-primary);
+    border: 1px solid var(--glassmorphism-border);
+  }
+  html[data-theme="light"] .card-badge {
+    background: rgba(4, 204, 255, 0.12);
+    border-color: rgba(4, 204, 255, 0.25);
+    color: #0288b0;
+  }
+
+  .form-group { margin-bottom: 20px; max-width: 400px; }
+  .form-label { display: block; font-size: var(--text-sm); font-weight: var(--font-weight-medium); color: var(--shell-text); margin-bottom: 6px; }
+  .form-input {
+    width: 100%;
+    background: var(--shell-form-bg);
+    color: var(--shell-form-text);
+    border: 1px solid var(--shell-form-border);
+    padding: 10px 14px;
+    border-radius: var(--radius-2xl);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: var(--color-primary); }
+  .form-input--focus { border-color: var(--color-primary); box-shadow: 0 0 0 2px rgba(4, 204, 255, 0.35); }
+  .form-input--error { border-color: var(--color-error); }
+  .form-textarea {
+    width: 100%; min-height: 80px;
+    background: var(--shell-form-bg);
+    color: var(--shell-form-text);
+    border: 1px solid var(--shell-form-border);
+    padding: 12px 14px;
+    border-radius: var(--radius-2xl);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    resize: vertical;
+    outline: none;
+  }
+  .form-state-label { font-size: 10px; color: var(--shell-text-muted); margin-top: 4px; }
+
+  .spacing-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+  .spacing-item { text-align: center; }
+  .spacing-block { background: var(--color-primary); border-radius: var(--radius-sm); margin-bottom: 6px; height: 28px; }
+  .spacing-value { font-family: var(--font-mono); font-size: 10px; font-weight: var(--font-weight-medium); color: var(--shell-text-muted); }
+
+  .radius-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 64px; height: 64px; background: var(--color-primary); margin-bottom: 6px; }
+  .radius-label { font-family: var(--font-mono); font-size: 10px; font-weight: var(--font-weight-medium); color: var(--shell-text-muted); }
+  .radius-context { font-size: 10px; color: var(--shell-text-muted); }
+
+  .elevation-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+  .elevation-card {
+    background: var(--shell-panel-bg);
+    border-radius: var(--radius-3xl);
+    padding: 20px;
+    text-align: center;
+    border: 1px solid var(--shell-panel-border);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .elevation-label { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); letter-spacing: -0.28px; margin-bottom: 4px; color: var(--shell-text); }
+  .elevation-desc { font-family: var(--font-mono); font-size: 10px; color: var(--shell-text-muted); }
+
+  .glass-demo {
+    background: var(--glassmorphism-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glassmorphism-border);
+    border-radius: var(--radius-3xl);
+    padding: var(--spacing-6);
+  }
+  .glass-demo-title { font-size: var(--text-lg); font-weight: var(--font-weight-semibold); margin-bottom: 8px; color: var(--shell-text); }
+  .glass-demo-body { font-size: var(--text-sm); color: var(--shell-text-muted); line-height: 1.6; }
+
+  .footer {
+    padding: var(--spacing-8);
+    text-align: center;
+    border-top: 1px solid var(--shell-border-strong);
+    font-size: var(--text-sm);
+    color: var(--shell-text-muted);
+    background: var(--shell-footer-bg);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .footer a { color: var(--shell-footer-link); text-decoration: underline; }
+  .footer code {
+    background: var(--white-12);
+    color: var(--shell-text);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  html[data-theme="light"] .footer code {
+    background: rgba(1,1,1,0.06);
+  }
+
+  @media (max-width: 768px) {
+    .hero h1 { font-size: var(--text-4xl); }
+    .nav-links { display: none; }
+    .section { padding: var(--spacing-6) 20px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .theme-toggle { top: auto; bottom: 12px; right: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="theme-toggle" role="group" aria-label="暗色 / 亮色切换">
+  <button type="button" id="btn-theme-dark" aria-pressed="true">深色</button>
+  <span class="theme-toggle__sep" aria-hidden="true"></span>
+  <button type="button" id="btn-theme-light" aria-pressed="false">浅色</button>
+</div>
+
+<nav class="nav">
+  <a class="nav-brand" href="#">ctw-design-tokens</a>
+  <ul class="nav-links">
+    <li><a href="#colors">Colors</a></li>
+    <li><a href="#typography">Typography</a></li>
+    <li><a href="#buttons">Buttons</a></li>
+    <li><a href="#cards">Cards</a></li>
+    <li><a href="#forms">Forms</a></li>
+    <li><a href="#spacing">Spacing</a></li>
+  </ul>
+  <a class="nav-cta" href="#">Careers</a>
+</nav>
+
+<section class="hero">
+  <h1>Design System<br>CTW.inc</h1>
+  <p class="only-dark">公式サイトのバンドル CSS（<code class="inline-code">style.DinkokIo.css</code>）から抽出したトークンです。デフォルトは <code class="inline-code">--color-main-bg: #010101</code> のダークシェルです。</p>
+  <p class="only-light">同じトークンをライトシェルでプレビューしています。公式サイトはダーク優先のため、こちらはコントラスト比較用です。</p>
+  <div class="hero-buttons">
+    <button type="button" class="btn-cta-white">View Careers</button>
+    <button type="button" class="btn-ghost">Services</button>
+    <button type="button" class="btn-primary">Primary</button>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="colors">
+  <div class="section-label">01 / Colors</div>
+  <h2 class="section-title">Color Palette</h2>
+
+  <div class="color-group-label">Brand &amp; Core</div>
+  <div class="color-grid">
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-primary)"></div><div class="color-swatch-info"><div class="color-swatch-name">primary</div><div class="color-swatch-hex">#04ccff</div><div class="color-swatch-role">--color-primary</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-primary-90)"></div><div class="color-swatch-info"><div class="color-swatch-name">primary / 90</div><div class="color-swatch-hex">#04ccffe6</div><div class="color-swatch-role">hover:bg-primary/90</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-primary-80)"></div><div class="color-swatch-info"><div class="color-swatch-name">primary / 80</div><div class="color-swatch-hex">#04ccffcc</div><div class="color-swatch-role">text-primary/80</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-main-bg)"></div><div class="color-swatch-info"><div class="color-swatch-name">main-bg</div><div class="color-swatch-hex">#010101</div><div class="color-swatch-role">--color-main-bg</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-text);border-bottom:1px solid var(--shell-border-strong)"></div><div class="color-swatch-info"><div class="color-swatch-name">text</div><div class="color-swatch-hex">#fff</div><div class="color-swatch-role">--color-text</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-black)"></div><div class="color-swatch-info"><div class="color-swatch-name">black</div><div class="color-swatch-hex">#000</div><div class="color-swatch-role">--color-black</div></div></div>
+  </div>
+
+  <div class="color-group-label">Glass &amp; Overlay</div>
+  <div class="color-grid">
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--glassmorphism-bg)"></div><div class="color-swatch-info"><div class="color-swatch-name">glassmorphism-bg</div><div class="color-swatch-hex">#ffffff1a</div><div class="color-swatch-role">--glassmorphism-bg</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--glassmorphism-border)"></div><div class="color-swatch-info"><div class="color-swatch-name">glassmorphism-border</div><div class="color-swatch-hex">#ffffff14</div><div class="color-swatch-role">--glassmorphism-border</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--white-12)"></div><div class="color-swatch-info"><div class="color-swatch-name">white / 12</div><div class="color-swatch-hex">#ffffff1f</div><div class="color-swatch-role">hover:bg-white/12</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--stock-card-bg)"></div><div class="color-swatch-info"><div class="color-swatch-name">stock-card-bg</div><div class="color-swatch-hex">#0003</div><div class="color-swatch-role">--stock-card-bg</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:#ffffff99"></div><div class="color-swatch-info"><div class="color-swatch-name">white / 60</div><div class="color-swatch-hex">text-white/60</div><div class="color-swatch-role">muted copy</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:#ffffffe6"></div><div class="color-swatch-info"><div class="color-swatch-name">white / 80</div><div class="color-swatch-hex">text-white/80</div><div class="color-swatch-role">nav links</div></div></div>
+  </div>
+
+  <div class="color-group-label">Semantic &amp; Utility（バンドル内ハードコード）</div>
+  <div class="color-grid">
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-error)"></div><div class="color-swatch-info"><div class="color-swatch-name">error / accent</div><div class="color-swatch-hex">#ff4d4f</div><div class="color-swatch-role">bg-[#FF4D4F]</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-neutral-mid)"></div><div class="color-swatch-info"><div class="color-swatch-name">neutral mid</div><div class="color-swatch-hex">#575757</div><div class="color-swatch-role">bg-[#575757]</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-border-light)"></div><div class="color-swatch-info"><div class="color-swatch-name">border light</div><div class="color-swatch-hex">#dcdcdc</div><div class="color-swatch-role">border-[#DCDCDC]</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-border-muted)"></div><div class="color-swatch-info"><div class="color-swatch-name">border muted</div><div class="color-swatch-hex">#bfbfbf</div><div class="color-swatch-role">border-[#bfbfbf]</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-surface-elevated)"></div><div class="color-swatch-info"><div class="color-swatch-name">skeleton-1</div><div class="color-swatch-hex">#1a1a1a</div><div class="color-swatch-role">skeleton base</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-surface-elevated-2)"></div><div class="color-swatch-info"><div class="color-swatch-name">skeleton-2</div><div class="color-swatch-hex">#2a2a2a</div><div class="color-swatch-role">skeleton highlight</div></div></div>
+  </div>
+
+  <div class="color-group-label">Gray scale（oklch → approx hex）</div>
+  <div class="color-grid">
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-gray-400)"></div><div class="color-swatch-info"><div class="color-swatch-name">gray-400</div><div class="color-swatch-hex">#99a1af</div><div class="color-swatch-role">--color-gray-400</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-gray-500)"></div><div class="color-swatch-info"><div class="color-swatch-name">gray-500</div><div class="color-swatch-hex">#6a7282</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-gray-600)"></div><div class="color-swatch-info"><div class="color-swatch-name">gray-600</div><div class="color-swatch-hex">#4a5565</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-gray-700)"></div><div class="color-swatch-info"><div class="color-swatch-name">gray-700</div><div class="color-swatch-hex">#364153</div></div></div>
+    <div class="color-swatch"><div class="color-swatch-block" style="background:var(--color-gray-800)"></div><div class="color-swatch-info"><div class="color-swatch-name">gray-800</div><div class="color-swatch-hex">#1e2939</div></div></div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="typography">
+  <div class="section-label">02 / Typography</div>
+  <h2 class="section-title">Typography Scale</h2>
+  <p style="font-size:var(--text-sm);color:var(--shell-text-muted);margin-bottom:var(--spacing-6);max-width:42rem;">Font: <code style="color:var(--shell-code-em)">Inter</code>（<code style="color:var(--shell-code-em)">--font-family: "Inter", sans-serif</code>）。ヒーロー見出しはサイト上で <code style="color:var(--shell-code-em)">text-[56px]</code>〜<code style="color:var(--shell-code-em)">text-[124px]</code> の任意サイズも使用。</p>
+
+  <div class="type-sample"><div style="font-size:var(--text-display-xl); font-weight:var(--font-weight-black); line-height:1.05; color:var(--text-main); letter-spacing:-0.03em;">Display 124</div><div class="type-meta">text-[124px] / black — hero XL</div></div>
+  <div class="type-sample"><div style="font-size:var(--text-display-lg); font-weight:var(--font-weight-black); line-height:1.05; color:var(--text-main); letter-spacing:-0.03em;">Display 94</div><div class="type-meta">text-[94px] / black</div></div>
+  <div class="type-sample"><div style="font-size:var(--text-display-md); font-weight:var(--font-weight-bold); line-height:1.1; color:var(--text-main);">Display 56</div><div class="type-meta">text-[56px] / bold — xl:text-[56px]</div></div>
+  <div class="type-sample"><div style="font-size:var(--text-6xl); font-weight:var(--font-weight-bold); line-height:1.1; color:var(--text-main);">Display 6xl</div><div class="type-meta">--text-6xl: 3.75rem</div></div>
+  <div class="type-sample"><div style="font-size:var(--text-5xl); font-weight:var(--font-weight-bold); line-height:1.15; color:var(--text-main);">Display 5xl</div><div class="type-meta">--text-5xl: 3rem</div></div>
+  <div class="type-sample"><div style="font-size:var(--text-4xl); font-weight:var(--font-weight-bold); line-height:1.2; color:var(--text-main);">Heading 4xl</div><div class="type-meta">--text-4xl: 2.25rem / xl:text-4xl</div></div>
+  <div class="type-sample"><div style="font-size:var(--text-display-sm); font-weight:var(--font-weight-semibold); line-height:1.25; color:var(--text-main);">Heading 32</div><div class="type-meta">text-[32px] / semibold — city name mobile</div></div>
+  <div class="type-sample"><div style="font-size:var(--text-2xl); font-weight:var(--font-weight-semibold); line-height:1.33; color:var(--text-main);">Heading 2xl</div><div class="type-meta">--text-2xl: 1.5rem / xl:text-2xl</div></div>
+  <div class="type-sample"><div style="font-size:var(--text-base); font-weight:var(--font-weight-normal); line-height:1.5; color:var(--text-main);">Body base — Let's Change The World Together</div><div class="type-meta">--text-base: 1rem / normal</div></div>
+  <div class="type-sample"><div style="font-size:var(--text-sm); font-weight:var(--font-weight-semibold); line-height:1.5; color:var(--text-main);">Body sm semibold — G123 Game Platform</div><div class="type-meta">--text-sm: 0.875rem / semibold</div></div>
+  <div class="type-sample"><div style="font-size:var(--text-sm); font-weight:var(--font-weight-normal); line-height:1.5; color:var(--text-muted);">Body sm muted — We continue to challenge ourselves without fear of change.</div><div class="type-meta">text-white/60 · --text-sm</div></div>
+  <div class="type-sample"><div style="font-size:var(--text-xs); font-weight:var(--font-weight-medium); line-height:1.5; color:var(--text-muted);">Caption xs</div><div class="type-meta">--text-xs: 0.75rem</div></div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="buttons">
+  <div class="section-label">03 / Buttons</div>
+  <h2 class="section-title">Button Variants</h2>
+  <div class="button-row">
+    <div class="button-item"><button type="button" class="btn-cta-white">Careers</button><div class="button-label">CTA white → hover primary（rounded-3xl）</div></div>
+    <div class="button-item"><button type="button" class="btn-primary">Primary</button><div class="button-label">bg-primary / #04ccff</div></div>
+    <div class="button-item"><button type="button" class="btn-ghost">Services</button><div class="button-label">Ghost nav（hover:bg-white/12）</div></div>
+    <div class="button-item"><button type="button" class="btn-glass">Glass</button><div class="button-label">glassmorphism</div></div>
+    <div class="button-item"><span style="display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:9999px;background:var(--white-12);border:1px solid transparent;color:var(--shell-text);font-size:var(--text-xs);font-weight:var(--font-weight-bold);">𝕏</span><div class="button-label">social-link rounded-full</div></div>
+    <div class="button-item"><span style="display:inline-block;background:var(--color-error);color:var(--color-white);padding:4px 10px;border-radius:var(--radius-sm);font-size:var(--text-xs);font-weight:var(--font-weight-bold);">HOT</span><div class="button-label">#FF4D4F</div></div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="cards">
+  <div class="section-label">04 / Cards</div>
+  <h2 class="section-title">Card &amp; Glass Examples</h2>
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-badge">G123</span>
+      <h3>Game Platform</h3>
+      <p class="only-dark">--card-bg グラデーション + glass border。公式の半透明カード表現です。</p>
+      <p class="only-light">ライトシェルでは白パネルにフォールバックしています。</p>
+    </div>
+    <div class="card">
+      <span class="card-badge">Careers</span>
+      <h3>Change The World</h3>
+      <p>CTA は白ボタン、hover で primary シアンへ遷移します。</p>
+    </div>
+    <div class="glass-demo">
+      <div class="glass-demo-title">Glassmorphism</div>
+      <p class="glass-demo-body">backdrop-filter: blur(20px); background: #ffffff1a; border: 1px solid #ffffff14</p>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="forms">
+  <div class="section-label">05 / Forms</div>
+  <h2 class="section-title">Form Elements</h2>
+  <p style="font-size:var(--text-sm);color:var(--shell-text-muted);margin-bottom:var(--spacing-6);max-width:42rem;">公式コーポレートサイトに専用フォームコンポーネントは少ないため、トークンから推定したフォーカスリング（ring-primary）を再現しています。</p>
+  <div class="form-group"><label class="form-label">Name</label><input class="form-input" type="text" placeholder="Your name"><div class="form-state-label">Default（glass / elevated border）</div></div>
+  <div class="form-group"><label class="form-label">Email</label><input class="form-input form-input--focus" type="email" value="you@ctw.inc"><div class="form-state-label">Focus（ring-primary / #04ccff）</div></div>
+  <div class="form-group"><label class="form-label">Code</label><input class="form-input form-input--error" type="text" value="bad"><div class="form-state-label">Error（#ff4d4f）</div></div>
+  <div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" placeholder="Message"></textarea></div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="spacing">
+  <div class="section-label">06 / Spacing</div>
+  <h2 class="section-title">Spacing Scale（--spacing: .25rem）</h2>
+  <div class="spacing-row">
+    <div class="spacing-item"><div class="spacing-block" style="width:4px"></div><div class="spacing-value">1 · .25rem</div></div>
+    <div class="spacing-item"><div class="spacing-block" style="width:8px"></div><div class="spacing-value">2 · .5rem</div></div>
+    <div class="spacing-item"><div class="spacing-block" style="width:12px"></div><div class="spacing-value">3 · .75rem</div></div>
+    <div class="spacing-item"><div class="spacing-block" style="width:16px"></div><div class="spacing-value">4 · 1rem</div></div>
+    <div class="spacing-item"><div class="spacing-block" style="width:20px"></div><div class="spacing-value">5 · 1.25rem</div></div>
+    <div class="spacing-item"><div class="spacing-block" style="width:24px"></div><div class="spacing-value">6 · 1.5rem</div></div>
+    <div class="spacing-item"><div class="spacing-block" style="width:32px"></div><div class="spacing-value">8 · 2rem</div></div>
+    <div class="spacing-item"><div class="spacing-block" style="width:48px"></div><div class="spacing-value">12 · 3rem</div></div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="radius">
+  <div class="section-label">07 / Radius</div>
+  <h2 class="section-title">Border Radius Scale</h2>
+  <div class="radius-row">
+    <div class="radius-item"><div class="radius-box" style="border-radius:var(--radius-sm)"></div><div class="radius-label">sm .25rem</div><div class="radius-context">4px</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:var(--radius-lg)"></div><div class="radius-label">lg .5rem</div><div class="radius-context">8px</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:var(--radius-xl)"></div><div class="radius-label">xl .75rem</div><div class="radius-context">12px</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:var(--radius-2xl)"></div><div class="radius-label">2xl 1rem</div><div class="radius-context">nav ghost</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:var(--radius-3xl)"></div><div class="radius-label">3xl 1.5rem</div><div class="radius-context">CTA / cards</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:var(--radius-4xl)"></div><div class="radius-label">4xl 2rem</div><div class="radius-context">32px</div></div>
+    <div class="radius-item"><div class="radius-box" style="border-radius:9999px;width:80px;height:40px;"></div><div class="radius-label">9999px</div><div class="radius-context">rounded-full</div></div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<section class="section" id="elevation">
+  <div class="section-label">08 / Elevation</div>
+  <h2 class="section-title">Elevation &amp; Depth</h2>
+  <p style="font-size:var(--text-sm);color:var(--shell-text-muted);margin-bottom:var(--spacing-6);max-width:42rem;">公式は影トークンより <code style="color:var(--shell-code-em)">glassmorphism</code>・半透明ボーダー・グラデーションマスクで階層を表現します。フォーカスは <code style="color:var(--shell-code-em)">ring-primary</code>。</p>
+  <div class="elevation-grid">
+    <div class="elevation-card" style="border: 1px solid var(--glassmorphism-border);"><div class="elevation-label">Level 0: Flat</div><div class="elevation-desc">glassmorphism-border</div></div>
+    <div class="elevation-card" style="background:var(--glassmorphism-bg);backdrop-filter:blur(20px);border:1px solid var(--glassmorphism-border);"><div class="elevation-label">Level 1: Glass</div><div class="elevation-desc">blur(20px) + #ffffff1a</div></div>
+    <div class="elevation-card" style="background:var(--card-bg);border:1px solid var(--white-12);"><div class="elevation-label">Level 2: Card</div><div class="elevation-desc">--card-bg gradient</div></div>
+    <div class="elevation-card" style="border: 2px solid var(--color-primary); box-shadow: 0 0 0 2px rgba(4,204,255,0.35);"><div class="elevation-label">Focus ring</div><div class="elevation-desc">ring-primary</div></div>
+  </div>
+</section>
+
+<footer class="footer">
+  Tokens from <a href="https://ctw.inc/">ctw.inc</a> —
+  bundle <code>platform-ik.g123.jp/ctw-inc/assets/style.DinkokIo.css</code>
+  · font <code>Inter</code>
+  <span class="only-dark"> · <code>html[data-theme=dark]</code>（公式デフォルト）</span>
+  <span class="only-light"> · <code>html[data-theme=light]</code>（比較用）</span>
+</footer>
+
+<script>
+(function () {
+  var KEY = 'ctw-preview-theme';
+  var root = document.documentElement;
+  var btnLight = document.getElementById('btn-theme-light');
+  var btnDark = document.getElementById('btn-theme-dark');
+
+  function applyTheme(theme) {
+    if (theme !== 'light' && theme !== 'dark') theme = 'dark';
+    root.setAttribute('data-theme', theme);
+    btnLight.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+    btnDark.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+    try { localStorage.setItem(KEY, theme); } catch (e) {}
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved === 'light' || saved === 'dark') {
+    applyTheme(saved);
+  } else {
+    applyTheme('dark');
+  }
+
+  btnLight.addEventListener('click', function () { applyTheme('light'); });
+  btnDark.addEventListener('click', function () { applyTheme('dark'); });
+})();
+</script>
+
+</body>
+</html>

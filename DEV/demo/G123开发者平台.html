@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>G123 开发者中心</title>
+  <meta name="description" content="全球领先的 H5 游戏发行平台。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Figma 2632:108416 — G123 platform-web 1440, local static build */
+    :root {
+      --bg-frame: #010101;
+      --tab-active-bg: rgba(255, 255, 255, 0.12);
+      --tab-text-active: rgba(255, 255, 255, 0.8);
+      --tab-text: #f1f1f1;
+      --text-cta: #262626;
+      --footer-border: #222222;
+      --footer-text: rgba(255, 255, 255, 0.6);
+      --brand: #e3ff34;
+      --brand-hover: #ecff5c;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --header-h: 72px;
+      /* 与导航实际高度同步（脚本写入），用于首屏整体上移 */
+      --site-header-h: 72px;
+      --header-pad-x: 32px;
+      --footer-pad-x: 120px;
+      --footer-min-h: 138px;
+      --card-grad: linear-gradient(192deg, rgba(255, 255, 255, 0.08) 14.4%, rgba(255, 255, 255, 0.06) 28.6%, rgba(255, 255, 255, 0.06) 71.4%, rgba(255, 255, 255, 0.08) 85.6%);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+      color: #f4f4f5;
+      background: var(--bg-frame);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      /* 顶部在首屏背景图区域：50% 透明；滚过首屏后由 .is-solid 变为不透 */
+      background-color: rgba(1, 1, 1, 0.5);
+      transition: background-color 0.28s ease;
+    }
+
+    .site-header.is-solid {
+      background-color: var(--bg-frame);
+    }
+
+    /* 移动端抽屉打开：顶栏纯黑，避免半透透过主视觉 */
+    .site-header.is-menu-open {
+      background-color: #000000;
+    }
+
+    .site-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(227, 255, 52, 0) 0%,
+        rgba(227, 255, 52, 0.12) 22%,
+        rgba(227, 255, 52, 0.57) 50%,
+        rgba(227, 255, 52, 0.12) 78%,
+        rgba(227, 255, 52, 0) 100%
+      );
+    }
+
+    .site-header__shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 var(--header-pad-x);
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .site-header__cluster {
+      display: contents;
+    }
+
+    .site-header__menu-toggle {
+      display: none;
+      grid-column: 3;
+      justify-self: end;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin: 0 -8px 0 0;
+      padding: 0;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.2s ease;
+    }
+
+    .site-header__menu-toggle:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .site-header__menu-toggle:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .site-header__menu-bars {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 20px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .site-header__menu-bars span {
+      display: block;
+      height: 2px;
+      border-radius: 1px;
+      background: currentColor;
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease;
+      transform-origin: center;
+    }
+
+    .site-header.is-menu-open .site-header__menu-bars span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    .site-header.is-menu-open .site-header__menu-bars span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0.2);
+    }
+
+    .site-header.is-menu-open .site-header__menu-bars span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .site-header__backdrop {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 0;
+      background: rgba(0, 0, 0, 0.52);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.28s ease,
+        visibility 0.28s ease;
+      pointer-events: none;
+    }
+
+    .site-header.is-menu-open .site-header__backdrop {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .site-header__brand {
+      grid-column: 1;
+      justify-self: start;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .site-header__logo-img {
+      display: block;
+      height: 28px;
+      width: auto;
+    }
+
+    .site-header__dev-icon {
+      display: block;
+      height: 27px;
+      width: auto;
+      max-width: min(101px, 46vw);
+    }
+
+    .site-header__tabs {
+      grid-column: 2;
+      justify-self: center;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .site-header__tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 5px 16px;
+      border-radius: 24px;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 500;
+      color: var(--tab-text);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .site-header__tab:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .site-header__tab.is-active {
+      background: var(--tab-active-bg);
+      color: var(--tab-text-active);
+      font-weight: 400;
+    }
+
+    .site-header__cta {
+      grid-column: 3;
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      min-width: 68px;
+      padding: 4px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      line-height: 20px;
+      font-weight: 600;
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", var(--font);
+      color: var(--text-cta);
+      background: var(--brand);
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background 0.2s ease,
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.26s ease;
+    }
+
+    .site-header__cta:hover {
+      background: var(--brand-hover);
+      transform: translate3d(0, -1px, 0);
+      box-shadow: 0 8px 20px rgba(227, 255, 52, 0.28);
+    }
+
+    .site-header__cta:active {
+      transform: translate3d(0, 0, 0);
+    }
+
+    @media (max-width: 960px) {
+      :root {
+        --header-pad-x: 16px;
+      }
+
+      /* 移动端：顶栏独立一层纯黑，不与首屏背景图叠画 */
+      .site-header {
+        background-color: #000000;
+      }
+
+      .site-header.is-solid {
+        background-color: #000000;
+      }
+
+      .site-header__shell {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        height: 100%;
+        gap: 12px;
+      }
+
+      .site-header__cluster {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        position: fixed;
+        z-index: 101;
+        top: var(--header-h);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 100%;
+        padding: 24px 20px 32px;
+        box-sizing: border-box;
+        gap: 12px;
+        background: #0a0a0b;
+        border: none;
+        box-shadow: none;
+        transform: translateX(100%);
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .site-header.is-menu-open .site-header__cluster {
+        transform: translateX(0);
+      }
+
+      .site-header__tabs {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        width: 100%;
+      }
+
+      .site-header__tab {
+        justify-content: flex-start;
+        min-height: 48px;
+        padding: 12px 16px;
+        border-radius: 12px;
+      }
+
+      .site-header__cta {
+        margin-top: auto;
+        justify-content: center;
+        min-height: 48px;
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 24px;
+        font-size: 14px;
+      }
+
+      .site-header__menu-toggle {
+        display: inline-flex;
+        flex-shrink: 0;
+      }
+    }
+
+    @media (max-width: 960px) and (prefers-reduced-motion: reduce) {
+      .site-header__cluster {
+        transition: none;
+      }
+
+      .site-header__menu-bars span {
+        transition: none;
+      }
+
+      .site-header__backdrop {
+        transition: none;
+      }
+    }
+
+    .landing-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      min-width: 152px;
+      padding: 2px 16px;
+      border-radius: 40px;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 600;
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", var(--font);
+      color: var(--text-cta);
+      background: var(--brand);
+      text-decoration: none;
+      transition:
+        background 0.22s ease,
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease;
+    }
+
+    .landing-btn:hover {
+      background: var(--brand-hover);
+      transform: translate3d(0, -2px, 0);
+      box-shadow: 0 10px 28px rgba(227, 255, 52, 0.32);
+    }
+
+    .landing-btn:active {
+      transform: translate3d(0, 0, 0);
+      box-shadow: 0 4px 14px rgba(227, 255, 52, 0.2);
+    }
+
+    /* Hero — 配图按原始比例撑满宽度；整体上移使背景图从视口顶开始，导航叠在上面 */
+    .landing-hero {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      background: #010101;
+      margin-top: calc(-1 * var(--site-header-h));
+    }
+
+    @media (max-width: 960px) {
+      .landing-hero {
+        margin-top: 0;
+        /*
+         * 五联图设计稿宽约 2880、高约 1440；拼条在 100% 宽下占位高度 ≈ 50vw。
+         * scale(2) 后竖向绘制高度约 100vw，若不拉高首屏，overflow 会把下半截裁掉，
+         * 看起来就像被下方数据区「切没」——实为同一区块内裁切，并非数据区叠在图上。
+         */
+        min-height: 100vw;
+      }
+
+      /* 五联图等比放大 100%（2×），左右可溢出裁切，锚定顶部较协调 */
+      .landing-hero__strip {
+        transform: scale(2);
+        transform-origin: center top;
+      }
+    }
+
+    .landing-hero__media {
+      display: block;
+      margin: 0;
+      line-height: 0;
+    }
+
+    .landing-hero__strip {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+
+    .landing-hero__slice {
+      flex: 0 0 auto;
+      display: block;
+      height: auto;
+      max-width: none;
+      opacity: 0;
+      animation: hero-slice-in 0.55s ease-out forwards;
+    }
+
+    .landing-hero__slice--1 {
+      width: calc(100% * 682 / 2880);
+      animation-delay: 0.36s;
+    }
+
+    .landing-hero__slice--2,
+    .landing-hero__slice--3,
+    .landing-hero__slice--4,
+    .landing-hero__slice--5 {
+      margin-left: calc(-100% * 296 / 2880);
+    }
+
+    .landing-hero__slice--2 {
+      width: calc(100% * 900 / 2880);
+      animation-delay: 0.24s;
+    }
+
+    .landing-hero__slice--3 {
+      width: calc(100% * 900 / 2880);
+      animation-delay: 0.12s;
+    }
+
+    .landing-hero__slice--4 {
+      width: calc(100% * 900 / 2880);
+      animation-delay: 0.24s;
+    }
+
+    .landing-hero__slice--5 {
+      width: calc(100% * 682 / 2880);
+      animation-delay: 0.36s;
+    }
+
+    @keyframes hero-slice-in {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .landing-hero__slice {
+        animation: none;
+        opacity: 1;
+      }
+    }
+
+    .landing-hero__overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+
+    /* 外层只做视口居中；滚动显现加在内层，避免 .reveal 的 transform 顶掉居中 */
+    .landing-hero__inner {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      max-width: 920px;
+      width: calc(100% - 48px);
+      padding: 0 24px;
+      box-sizing: border-box;
+    }
+
+    .landing-hero__content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+    }
+
+    .landing-hero__title {
+      margin: 0 0 12px;
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: #fff;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    .landing-hero__sub {
+      margin: 0 0 24px;
+      font-size: clamp(16px, 2.5vw, 20px);
+      font-weight: 400;
+      line-height: 1.4;
+      color: #fff;
+      text-shadow: 0 1px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Stats */
+    .landing-stats {
+      position: relative;
+      max-width: 1192px;
+      margin: 0 auto;
+      padding: 40px 24px 56px;
+    }
+
+    .landing-stats::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 100vw;
+      height: 1px;
+      pointer-events: none;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        90deg,
+        rgba(227, 255, 52, 0) 0%,
+        rgba(227, 255, 52, 0.12) 22%,
+        rgba(227, 255, 52, 0.57) 50%,
+        rgba(227, 255, 52, 0.12) 78%,
+        rgba(227, 255, 52, 0) 100%
+      );
+    }
+
+    .landing-stats__grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      text-align: center;
+    }
+
+    .landing-stats__num {
+      margin: 0 0 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .landing-stats__label {
+      margin: 0;
+      color: #d9d9d9;
+    }
+
+    @media (max-width: 900px) {
+      .landing-stats {
+        padding: 32px 16px 44px;
+      }
+
+      .landing-stats__grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px 12px;
+      }
+
+      .landing-stats__num {
+        margin: 0 0 8px;
+        font-size: 32px;
+        line-height: 1.2;
+      }
+
+      .landing-stats__label {
+        font-size: 14px;
+        line-height: 1.35;
+      }
+    }
+
+    @media (min-width: 901px) {
+      .landing-stats__num {
+        margin: 0 0 12px;
+        font-size: 40px;
+        line-height: 48px;
+      }
+
+      .landing-stats__label {
+        font-size: 20px;
+        line-height: 1.2;
+      }
+    }
+
+    /* Section common */
+    .landing-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 56px 24px;
+    }
+
+    .landing-section--why {
+      padding-top: 112px;
+    }
+
+    .landing-section__head {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .landing-section__head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+
+    .landing-section__head p {
+      margin: 0 0 16px;
+      font-size: 16px;
+      line-height: 24px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .landing-section__head .landing-btn {
+      margin-top: 8px;
+    }
+
+    /* Feature cards */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+    }
+
+    @media (max-width: 1000px) {
+      .feat-grid {
+        grid-template-columns: 1fr;
+        max-width: 400px;
+        margin: 0 auto;
+      }
+    }
+
+    .feat-card {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 24px;
+      background: var(--card-grad);
+      overflow: hidden;
+      transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease,
+        box-shadow 0.38s ease;
+    }
+
+    .feat-card__visual {
+      height: 272px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      box-sizing: border-box;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    /* 2× PNG exported @360px → display 180×180 CSS px */
+    .feat-card__visual img {
+      width: 180px;
+      height: 180px;
+      object-fit: contain;
+      display: block;
+      will-change: transform;
+    }
+
+    @keyframes feat-float-soft {
+      0%,
+      100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(0, -12px, 0) scale(1.04);
+      }
+    }
+
+    @keyframes feat-sway-soft {
+      0%,
+      100% {
+        transform: translate3d(0, 0, 0) rotate(-2deg);
+      }
+      50% {
+        transform: translate3d(0, -10px, 0) rotate(2deg);
+      }
+    }
+
+    /* Live analytics：短路径 + 慢速，避免生硬折线感 */
+    @keyframes feat-drift-soft {
+      0%,
+      100% {
+        transform: translate3d(0, 0, 0);
+      }
+      33% {
+        transform: translate3d(2px, -4px, 0);
+      }
+      66% {
+        transform: translate3d(-2px, -3px, 0);
+      }
+    }
+
+    .feat-grid .feat-card:nth-child(1) .feat-card__visual img {
+      animation: feat-float-soft 5.5s ease-in-out infinite;
+      animation-delay: 0s;
+    }
+
+    .feat-grid .feat-card:nth-child(2) .feat-card__visual img {
+      animation: feat-sway-soft 6s ease-in-out infinite;
+      animation-delay: 0.65s;
+    }
+
+    .feat-grid .feat-card:nth-child(3) .feat-card__visual img {
+      animation: feat-drift-soft 9s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+      animation-delay: 1.25s;
+    }
+
+    .feat-card:hover .feat-card__visual img {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .feat-grid .feat-card .feat-card__visual img {
+        animation: none !important;
+        will-change: auto;
+      }
+    }
+
+    .feat-card__body {
+      padding: 24px;
+    }
+
+    .feat-card__body h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 32px;
+      color: #fff;
+    }
+
+    .feat-card__body p {
+      margin: 0;
+      font-size: 18px;
+      line-height: 24px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .feat-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    }
+
+    /* AI block */
+    .ai-block {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 48px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-block > .ai-terminal {
+      align-self: flex-start;
+    }
+
+    .ai-block__text {
+      flex: 1 1 320px;
+      max-width: 520px;
+    }
+
+    .ai-block__kicker {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 500;
+      opacity: 0.8;
+      color: #fff;
+    }
+
+    .ai-block__title {
+      margin: 0 0 12px;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #fff;
+    }
+
+    .ai-block__title .strike {
+      text-decoration: line-through;
+      color: rgba(255, 255, 255, 0.64);
+    }
+
+    .ai-block__title .hl {
+      color: var(--brand);
+    }
+
+    .ai-block__desc {
+      margin: 0 0 24px;
+      font-size: 18px;
+      line-height: 32px;
+      opacity: 0.6;
+      color: #fff;
+    }
+
+    .ai-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ai-list__item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      line-height: 32px;
+      color: #fff;
+    }
+
+    .ai-list__ico {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: var(--card-grad);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+
+    /* Fixed-height shell; 24px frame padding; no scroll — trim oldest rows from top */
+    .ai-terminal {
+      box-sizing: border-box;
+      flex: 1 1 300px;
+      width: 100%;
+      max-width: 610px;
+      height: 420px;
+      min-height: 420px;
+      max-height: 420px;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: var(--card-grad);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 15px;
+      line-height: 1.75;
+      color: rgba(255, 255, 255, 0.4);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ai-terminal:focus {
+      outline: none;
+    }
+
+    .ai-terminal:focus-visible {
+      outline: 2px solid rgba(227, 255, 52, 0.55);
+      outline-offset: 2px;
+    }
+
+    .ai-terminal__frame {
+      box-sizing: border-box;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding-top: 24px;
+      padding-bottom: 24px;
+      padding-left: 24px;
+      padding-right: 24px;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .ai-terminal__viewport {
+      box-sizing: border-box;
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .ai-terminal__inner {
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .ai-terminal__row {
+      word-break: break-word;
+    }
+
+    .ai-terminal .p1 { color: #22c55e; }
+    .ai-terminal .p2 { color: rgba(255, 255, 255, 0.85); }
+    .ai-terminal .p3 { color: #06b6d4; }
+    .ai-terminal .p4 { color: #22c55e; }
+
+    .ai-terminal__dim {
+      color: rgba(255, 255, 255, 0.42) !important;
+    }
+
+    .ai-terminal__cursor {
+      display: inline-block;
+      width: 0.5ch;
+      min-height: 1.05em;
+      margin-left: 1px;
+      border-radius: 1px;
+      background: rgba(227, 255, 52, 0.82);
+      box-shadow: 0 0 10px rgba(227, 255, 52, 0.35);
+      vertical-align: text-bottom;
+      animation: ai-caret-blink 0.92s steps(1, end) infinite;
+    }
+
+    @keyframes ai-caret-blink {
+      0%, 44% { opacity: 1; }
+      45%, 49% { opacity: 0.35; }
+      50%, 92% { opacity: 0; }
+      93%, 100% { opacity: 0.85; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ai-terminal__cursor {
+        animation: none;
+        opacity: 0.6;
+      }
+    }
+
+    /* Hit games — horizontal marquee (images: 游戏横图/) */
+    .games-wrap {
+      overflow: hidden;
+    }
+
+    .games-marquee {
+      margin-top: 8px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .games-marquee__viewport {
+      overflow: hidden;
+      margin: 0 -12px;
+      padding: 4px 12px;
+      -webkit-mask-image: linear-gradient(
+        90deg,
+        transparent,
+        #000 2rem,
+        #000 calc(100% - 2rem),
+        transparent
+      );
+      mask-image: linear-gradient(
+        90deg,
+        transparent,
+        #000 2rem,
+        #000 calc(100% - 2rem),
+        transparent
+      );
+    }
+
+    .games-marquee__track {
+      display: flex;
+      width: max-content;
+      animation: games-marquee-x 90s linear infinite;
+    }
+
+    /* Row 1 & 3: scroll right; row 2: default = scroll left */
+    .games-marquee__track--right {
+      animation-direction: reverse;
+    }
+
+    .games-marquee__strip {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      flex-shrink: 0;
+      padding-right: 12px;
+    }
+
+    .games-marquee__item {
+      flex: 0 0 auto;
+      width: 280px;
+      height: 148px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      background: #0a0a0b;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .games-marquee__item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @keyframes games-marquee-x {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .games-marquee__track {
+        animation: none;
+      }
+
+      .games-marquee__viewport {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        mask-image: none;
+        -webkit-mask-image: none;
+      }
+    }
+
+    /* Steps + CTA */
+    .steps-panel {
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: var(--card-grad);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .steps-panel__top {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 24px 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: stretch;
+    }
+
+    @media (max-width: 700px) {
+      .steps-panel__top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px 12px;
+      box-sizing: border-box;
+      border-radius: 16px;
+    }
+
+    .step-item h4 {
+      margin: 8px 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .step-item p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 24px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    /* 只露出数字上半 50%；字号在此容器上定义，height:0.5em = 半行高裁切 */
+    .step-num-wrap {
+      display: inline-block;
+      font-size: 32px;
+      line-height: 0;
+      height: 0.5em;
+      overflow: hidden;
+    }
+
+    .step-item .step-num {
+      display: block;
+      font-size: 1em;
+      font-weight: 700;
+      line-height: 1;
+      margin: 0;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(227, 255, 52, 0.5);
+    }
+
+    .steps-panel__bottom {
+      position: relative;
+      min-height: 324px;
+      background: #010101;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .steps-panel__bottom::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.2;
+      pointer-events: none;
+      background-image: url("3%E6%AD%A5/Vertical%20Container.webp");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .steps-panel__bottom::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.12;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 100%, rgba(227, 255, 52, 0.25), transparent 60%);
+    }
+
+    .steps-panel__bottom-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 665px;
+    }
+
+    .steps-panel__bottom-inner h3 {
+      margin: 0 0 8px;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #fff;
+    }
+
+    .steps-panel__bottom-inner .hl {
+      color: var(--brand);
+    }
+
+    .steps-panel__bottom-inner > p {
+      margin: 0 0 24px;
+      font-size: 16px;
+      line-height: 24px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .site-footer {
+      background: var(--bg-frame);
+      border-top: 1px solid var(--footer-border);
+    }
+
+    .site-footer__inner {
+      box-sizing: border-box;
+      max-width: 1440px;
+      margin: 0 auto;
+      min-height: var(--footer-min-h);
+      padding: 23px clamp(24px, 8.33vw, var(--footer-pad-x)) 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px 32px;
+    }
+
+    .site-footer__left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+      text-align: left;
+    }
+
+    .site-footer__logo {
+      display: block;
+      height: 28px;
+      width: auto;
+    }
+
+    .site-footer__copy {
+      margin: 0;
+      max-width: 420px;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--footer-text);
+    }
+
+    .site-footer__nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 24px;
+      padding-top: 5px;
+    }
+
+    .site-footer__nav a {
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--footer-text);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .site-footer__nav a:hover {
+      color: var(--brand);
+    }
+
+    /* —— Scroll reveal —— */
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 28px, 0);
+      transition:
+        opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal.reveal--visible {
+      opacity: 1;
+      transform: none;
+      will-change: auto;
+    }
+
+    .reveal-stagger > * {
+      opacity: 0;
+      transform: translate3d(0, 24px, 0);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-stagger.reveal--visible > * {
+      opacity: 1;
+      transform: none;
+    }
+
+    .reveal-stagger.reveal--visible > *:nth-child(1) {
+      transition-delay: 0.06s;
+    }
+    .reveal-stagger.reveal--visible > *:nth-child(2) {
+      transition-delay: 0.14s;
+    }
+    .reveal-stagger.reveal--visible > *:nth-child(3) {
+      transition-delay: 0.22s;
+    }
+    .reveal-stagger.reveal--visible > *:nth-child(4) {
+      transition-delay: 0.3s;
+    }
+    .reveal-stagger.reveal--visible > *:nth-child(5) {
+      transition-delay: 0.38s;
+    }
+    .reveal-stagger.reveal--visible > *:nth-child(6) {
+      transition-delay: 0.46s;
+    }
+    .reveal-stagger.reveal--visible > *:nth-child(7) {
+      transition-delay: 0.54s;
+    }
+    .reveal-stagger.reveal--visible > *:nth-child(8) {
+      transition-delay: 0.62s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal,
+      .reveal.reveal--visible,
+      .reveal-stagger > *,
+      .reveal-stagger.reveal--visible > * {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+        will-change: auto !important;
+      }
+    }
+
+    /* —— Card / panel hover（transition 写在各组件主规则内）—— */
+    .reveal-stagger.reveal--visible > .feat-card:hover {
+      transform: translate3d(0, -8px, 0);
+      border-color: rgba(255, 255, 255, 0.48);
+      box-shadow: 0 22px 56px rgba(0, 0, 0, 0.42);
+    }
+
+    .landing-stats__grid > div {
+      padding: 8px 4px;
+      border-radius: 12px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .landing-stats__grid.reveal-stagger.reveal--visible > div:hover {
+      transform: translate3d(0, -5px, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .feat-card,
+      .landing-stats__grid > div,
+      .landing-btn,
+      .site-header__cta {
+        transition: none !important;
+      }
+
+      .reveal-stagger.reveal--visible > .feat-card:hover,
+      .landing-stats__grid.reveal-stagger.reveal--visible > div:hover,
+      .landing-btn:hover,
+      .site-header__cta:hover {
+        transform: none !important;
+        box-shadow: none !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .site-footer__inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .site-footer__nav {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__backdrop" aria-hidden="true"></div>
+    <div class="site-header__shell">
+      <a class="site-header__brand" href="index.html#top">
+        <img class="site-header__logo-img" src="icon/LOGO.svg" alt="G123" width="80" height="28" decoding="async" />
+        <img class="site-header__dev-icon" src="icon/开发者icon.svg" alt="开发者中心" width="101" height="27" decoding="async" />
+      </a>
+      <div class="site-header__cluster" id="header-mobile-panel">
+        <nav class="site-header__tabs" aria-label="开发者中心导航">
+          <a class="site-header__tab is-active" href="index.html#top" aria-current="page">首页</a>
+          <a class="site-header__tab" href="https://g123.jp/?lang=zh-TW" target="_blank" rel="noopener noreferrer">G123</a>
+          <a class="site-header__tab" href="docs-getting-started.html">文档</a>
+          <a class="site-header__tab" href="lagent.html">Lagent</a>
+        </nav>
+        <a class="site-header__cta" href="#join">开始接入</a>
+      </div>
+      <button
+        class="site-header__menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="header-mobile-panel"
+        aria-label="打开菜单"
+      >
+        <span class="site-header__menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </header>
+
+  <section class="landing-hero" id="top">
+    <div class="landing-hero__media">
+      <div class="landing-hero__strip" aria-hidden="true">
+        <img
+          class="landing-hero__slice landing-hero__slice--1"
+          src="%E9%A6%96%E9%A1%B5BG/1.webp?v=1"
+          alt=""
+          width="682"
+          height="1440"
+          decoding="async"
+          fetchpriority="high"
+        />
+        <img
+          class="landing-hero__slice landing-hero__slice--2"
+          src="%E9%A6%96%E9%A1%B5BG/2.webp?v=1"
+          alt=""
+          width="900"
+          height="1440"
+          decoding="async"
+        />
+        <img
+          class="landing-hero__slice landing-hero__slice--3"
+          src="%E9%A6%96%E9%A1%B5BG/3.webp?v=1"
+          alt=""
+          width="900"
+          height="1440"
+          decoding="async"
+        />
+        <img
+          class="landing-hero__slice landing-hero__slice--4"
+          src="%E9%A6%96%E9%A1%B5BG/4.webp?v=1"
+          alt=""
+          width="900"
+          height="1440"
+          decoding="async"
+        />
+        <img
+          class="landing-hero__slice landing-hero__slice--5"
+          src="%E9%A6%96%E9%A1%B5BG/5.webp?v=1"
+          alt=""
+          width="682"
+          height="1440"
+          decoding="async"
+        />
+      </div>
+    </div>
+    <div class="landing-hero__overlay" aria-hidden="true"></div>
+    <div class="landing-hero__inner">
+      <div class="landing-hero__content reveal">
+        <h1 class="landing-hero__title">让你的游戏走向全球</h1>
+        <p class="landing-hero__sub">全球领先的 H5 游戏发行平台</p>
+        <a class="landing-btn" href="#join">开始接入</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-stats" aria-label="平台数据">
+    <div class="landing-stats__grid reveal-stagger">
+      <div>
+        <p class="landing-stats__num">200+</p>
+        <p class="landing-stats__label">国际与地区覆盖</p>
+      </div>
+      <div>
+        <p class="landing-stats__num">22</p>
+        <p class="landing-stats__label">种语言支持</p>
+      </div>
+      <div>
+        <p class="landing-stats__num">38</p>
+        <p class="landing-stats__label">种支付货币</p>
+      </div>
+      <div>
+        <p class="landing-stats__num">数亿</p>
+        <p class="landing-stats__label">累计玩家数</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section landing-section--why" aria-labelledby="why-title">
+    <div class="landing-section__head reveal">
+      <h2 id="why-title"><span style="color:#fff">为什么开发者选择 </span><span style="color:var(--brand)">G123</span></h2>
+      <p>构建 · 分发 · 增长 一站式全球化 H5 平台</p>
+      <a class="landing-btn" href="#join">开始接入</a>
+    </div>
+    <div class="feat-grid reveal-stagger">
+      <article class="feat-card">
+        <div class="feat-card__visual">
+          <img
+            src="%E4%B8%BA%E4%BB%80%E4%B9%88%E9%80%89%E6%8B%A9G123/Feature%20Image-1.webp"
+            alt=""
+            width="180"
+            height="180"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="feat-divider"></div>
+        <div class="feat-card__body">
+          <h3>即点即玩</h3>
+          <p>无需下载，即开即玩<br />跨设备浏览器畅玩体验</p>
+        </div>
+      </article>
+      <article class="feat-card">
+        <div class="feat-card__visual">
+          <img
+            src="%E4%B8%BA%E4%BB%80%E4%B9%88%E9%80%89%E6%8B%A9G123/Feature%20Image-2.webp"
+            alt=""
+            width="180"
+            height="180"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="feat-divider"></div>
+        <div class="feat-card__body">
+          <h3>全球分发</h3>
+          <p>覆盖 200+ 国家与地区<br />本地语言与支付能力全面支持</p>
+        </div>
+      </article>
+      <article class="feat-card">
+        <div class="feat-card__visual">
+          <img
+            src="%E4%B8%BA%E4%BB%80%E4%B9%88%E9%80%89%E6%8B%A9G123/Feature%20Image-3.webp"
+            alt=""
+            width="180"
+            height="180"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="feat-divider"></div>
+        <div class="feat-card__body">
+          <h3>数据分析</h3>
+          <p>实时数据分析与收入洞察<br />用数据驱动留存与付费提升</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="landing-section" aria-labelledby="ai-title">
+    <div class="landing-section__head reveal">
+      <h2 id="ai-title"><span style="color:var(--brand)">AI驱动自动化</span><span style="color:rgba(255,255,255,0.88)">游戏接入</span></h2>
+      <p>从代码分析到 SDK 注入全流程自动完成，真正零摩擦接入。</p>
+      <a class="landing-btn" href="lagent.html">开始接入</a>
+    </div>
+    <div class="ai-block reveal-stagger">
+      <div class="ai-block__text">
+        <p class="ai-block__kicker">AI Integration</p>
+        <p class="ai-block__title">
+          接入周期：<span class="strike">数周</span><span class="hl"> → 数小时</span>
+        </p>
+        <p class="ai-block__desc">让 AI 自动完成 SDK 集成与验证<br />更快上线，更早变现。</p>
+        <div class="ai-list">
+          <div class="ai-list__item">
+            <span class="ai-list__ico" aria-hidden="true">⌘</span>
+            自动化 SDK 注入与环境配置
+          </div>
+          <div class="ai-list__item">
+            <span class="ai-list__ico" aria-hidden="true">🛡</span>
+            实时集成验证
+          </div>
+          <div class="ai-list__item">
+            <span class="ai-list__ico" aria-hidden="true">🤖</span>
+            智能体工作流 — 提问即可自动执行
+          </div>
+        </div>
+      </div>
+      <div class="ai-terminal" role="region" aria-label="Terminal demo" tabindex="-1">
+        <div class="ai-terminal__frame">
+          <div class="ai-terminal__viewport">
+            <noscript>
+              <div><span class="p1">$</span> <span class="p2">l-agent onboard --project "my-rpg" --auto 3</span></div>
+              <div><span class="ai-terminal__dim">&gt; Plan: SDK + login + payments → i18n (22) → publisher</span></div>
+            </noscript>
+            <div
+              class="ai-terminal__inner"
+              id="ai-terminal-out"
+              aria-live="polite"
+              aria-relevant="additions text"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section games-wrap" id="games" aria-labelledby="games-title">
+    <div class="landing-section__head reveal">
+      <h2 id="games-title"><span style="color:#fff">G123</span><span style="color:var(--brand)">热门上线游戏</span></h2>
+      <p>多款知名动漫 IP 游戏正在全球运营</p>
+      <a class="landing-btn" href="#join">开始接入</a>
+    </div>
+    <div class="games-marquee reveal" role="region" aria-labelledby="games-title">
+      <div class="games-marquee__viewport">
+        <div class="games-marquee__track games-marquee__track--right">
+          <div class="games-marquee__strip" role="list">
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242486.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242493.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242698.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242699.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242700.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242701.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242702.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_109_ogp-1744874294418%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_130_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_146_ogp-1734061450672%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_154_ogp-1729156442788%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_161_ogp%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_176_ogp-1709541109685%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+          </div>
+          <div class="games-marquee__strip" aria-hidden="true">
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242486.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242493.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242698.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242699.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242700.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242701.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/Rectangle%20346242702.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_109_ogp-1744874294418%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_130_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_146_ogp-1734061450672%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_154_ogp-1729156442788%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_161_ogp%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_176_ogp-1709541109685%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="games-marquee__viewport">
+        <div class="games-marquee__track">
+          <div class="games-marquee__strip">
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_184_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_192_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_199_ogp-1725935847235%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_207_ogp-1711433588724%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_215_ogp-1703496224203%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_223_ogp-1710377976910%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_231_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_238_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_246_ogp-1712830533079%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_277_ogp-1701671528098%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_285_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_296_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_304_ogp%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+          </div>
+          <div class="games-marquee__strip" aria-hidden="true">
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_184_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_192_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_199_ogp-1725935847235%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_207_ogp-1711433588724%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_215_ogp-1703496224203%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_223_ogp-1710377976910%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_231_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_238_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_246_ogp-1712830533079%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_277_ogp-1701671528098%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_285_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_296_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_304_ogp%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="games-marquee__viewport">
+        <div class="games-marquee__track games-marquee__track--right">
+          <div class="games-marquee__strip">
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_311_ogp%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_318_ogp-1720602792195%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_325_ogp-1726121803129%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_331_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_337_ogp-1726123145511%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_566_ogp%204.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_574_ogp-1737112505928%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_582_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_58_ogp-1737099448680%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_590_ogp-1745285326491%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_596_ogp-1705312445423%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_685_ogp%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_686_ogp%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+          </div>
+          <div class="games-marquee__strip" aria-hidden="true">
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_311_ogp%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_318_ogp-1720602792195%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_325_ogp-1726121803129%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_331_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_337_ogp-1726123145511%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_566_ogp%204.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_574_ogp-1737112505928%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_582_ogp%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_58_ogp-1737099448680%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_590_ogp-1745285326491%202.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_596_ogp-1705312445423%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_685_ogp%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+            <div class="games-marquee__item" role="listitem">
+              <img src="%E6%B8%B8%E6%88%8F%E6%A8%AA%E5%9B%BE/imgi_686_ogp%201.webp" alt="" width="280" height="148" loading="lazy" decoding="async" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  </section>
+
+  <section class="landing-section" id="join" aria-labelledby="steps-title">
+    <div class="landing-section__head reveal" id="steps-title" style="margin-bottom: 32px;">
+      <h2 style="margin:0;font-size: clamp(32px, 4vw, 48px); font-weight: 600; letter-spacing: 0.04em; color: #fff;">
+        <span style="color:var(--brand)">3 步接入</span> · 即刻全球上线
+      </h2>
+    </div>
+    <div class="steps-panel reveal">
+      <div class="steps-panel__top">
+        <div class="step-item">
+          <div class="step-num-wrap"><span class="step-num">01</span></div>
+          <h4>商务签约</h4>
+          <p>快速启动全球发行合作</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num-wrap"><span class="step-num">02</span></div>
+          <h4>接入平台</h4>
+          <p>一站式完成 SDK 集成与验证</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num-wrap"><span class="step-num">03</span></div>
+          <h4>全球上线</h4>
+          <p>同步触达 200+ 国家与地区玩家</p>
+        </div>
+      </div>
+      <div class="steps-panel__bottom">
+        <div class="steps-panel__bottom-inner">
+          <h3>让你的游戏走向全球<span class="hl">触达数亿玩家</span></h3>
+          <p>加入 G123，在全球领先的 H5 游戏平台上发布作品。</p>
+          <a class="landing-btn" href="docs-getting-started.html">开始接入</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner reveal">
+      <div class="site-footer__left">
+        <img class="site-footer__logo" src="icon/LOGO.svg" alt="G123" width="80" height="28" decoding="async" />
+        <p class="site-footer__copy">© CTW Inc. All rights reserved.  A Nasdaq-listed company.</p>
+      </div>
+      <nav class="site-footer__nav" aria-label="页脚">
+        <a href="#games">G123 Games</a>
+        <a href="#">关于我们</a>
+        <a href="#">服务条款</a>
+        <a href="#">隐私权政策</a>
+      </nav>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var out = document.getElementById("ai-terminal-out");
+      if (!out) return;
+
+      var staticRows =
+        '<div class="ai-terminal__row"><span class="p1">$</span> <span class="p2">l-agent onboard --project "my-rpg" --auto 3</span></div>' +
+        '<div class="ai-terminal__row"><span class="ai-terminal__dim">&gt; Plan: SDK + login + payments → i18n (22) → publisher</span></div>' +
+        '<div class="ai-terminal__row"><span class="ai-terminal__dim">&gt; Step 1 // Step 2 // Step 3</span></div>' +
+        '<div class="ai-terminal__row"><span class="p4">&gt; First three steps automated — next: submit game metadata</span></div>' +
+        '<div class="ai-terminal__row"><span class="p1">$</span> <span class="ai-terminal__cursor" aria-hidden="true"></span></div>';
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        out.innerHTML = staticRows;
+        return;
+      }
+
+      /**
+       * First three onboarding steps: (1) SDK + login + payments (2) i18n — 22 locales (3) publisher routing
+       * thinkPause = simulated thinking; full loop duration clamped by CYCLE_MS
+       */
+      var INITIAL_LINES = [
+        { t: "cmd", text: 'l-agent onboard --project "my-rpg" --auto 3' },
+        { t: "out", dim: true, text: "Plan: SDK + login + payments → i18n (22) → publisher pipeline" },
+        { t: "code", dim: true, text: "// roadmap: mirror dev-console checklist (steps 1–3 only)" },
+        { t: "out", dim: true, text: "Reading checklist · SDK phase done · automating the next three gates..." },
+        { t: "ok", text: "Workspace locked · agent session ✓" },
+        { t: "done", text: "Executing staged run (developer-console flow)..." },
+      ];
+
+      var SCROLL_LINES = [
+        { t: "out", dim: true, text: "--- Step 1/3 · SDK · login · payments ---" },
+        { t: "code", dim: true, text: "// phase: native bridge + auth + IAP wiring" },
+        { t: "cmd", text: 'l-agent sdk init --game "my-rpg" --platform h5' },
+        { t: "out", dim: true, text: "Injecting G123 native bridge · billing hooks · consent UI..." },
+        { t: "ok", text: "SDK mounted · lifecycle + event bus wired ✓" },
+        { t: "cmd", text: "l-agent auth-wire --oauth g123-sso --guest-fallback" },
+        { t: "out", dim: true, text: "Binding OAuth redirect URIs · token refresh · session store..." },
+        { t: "ok", text: "Login channel ready (SSO / guest) ✓" },
+        { t: "cmd", text: "l-agent payments --modules iap,receipt-verify,webhook" },
+        { t: "out", dim: true, text: "IAP catalog sync · server-side receipt · risk hooks..." },
+        { t: "ok", text: "Step 1 complete · SDK / login / payments checklist ✓" },
+
+        { t: "out", dim: true, text: "--- Step 2/3 · i18n · 22 locales ---" },
+        { t: "cmd", text: "l-agent i18n bootstrap --locales 22 --base zh-Hans" },
+        { t: "out", dim: true, text: "Extracting UI strings · building 22-language matrix..." },
+        { t: "code", dim: true, text: "// locales/__meta.json — CAT handoff manifest" },
+        { t: "code", dim: true, text: '{ "default": "zh-Hans",' },
+        { t: "code", dim: true, text: '  "targets": ["en","ja","ko","zh-Hant","fr","de","es","pt","it","ru","ar","th","vi","id","ms","pl","tr","nl","sv","no","da","hi"],' },
+        { t: "code", dim: true, text: '  "handoff": "g123-cat-pipeline"  // 22 BCP-47 tags' },
+        { t: "code", dim: true, text: "}" },
+        { t: "ok", text: "CAT / TM export queued ✓" },
+        { t: "out", dim: true, text: "Post-integration: platform assists translation into 22 languages." },
+        { t: "ok", text: "Step 2 ready · i18n gate cleared ✓" },
+
+        { t: "out", dim: true, text: "--- Step 3/3 · publisher · global routing ---" },
+        { t: "code", dim: true, text: "// provision edge CDN + API relay for publishing tier" },
+        { t: "cmd", text: "l-agent publisher link --region global --edge-cdn" },
+        { t: "out", dim: true, text: "Provisioning lobby / report / asset relay for publisher tier..." },
+        { t: "code", dim: true, text: "# publisher.relay.yaml" },
+        { t: "code", dim: true, text: "cdn_profile: g123-edge-global" },
+        { t: "code", dim: true, text: "endpoints:" },
+        { t: "code", dim: true, text: "  lobby: https://lobby.example.g123/api/v1" },
+        { t: "code", dim: true, text: "  telemetry: https://stats.example.g123/ingest" },
+        { t: "code", dim: true, text: "  assets:   https://cdn.example.g123/game/my-rpg/" },
+        { t: "ok", text: "Route health checks · TLS profile pinned ✓" },
+        { t: "out", dim: true, text: "Global publishing paths are wired." },
+        { t: "done", text: "First three steps automated · next: submit game info (icon, key art)." },
+      ];
+
+      var SCROLL_A = SCROLL_LINES.slice(0, 11);
+      var SCROLL_B = SCROLL_LINES.slice(11, 22);
+      var SCROLL_C = SCROLL_LINES.slice(22);
+
+      var CYCLE_MS = 30000;
+      var THINK_AFTER_INITIAL = 675;
+      var THINK_AFTER_BLOCK_A = 950;
+      var THINK_AFTER_BLOCK_B = 775;
+
+      var typeSpeedInitial = 3;
+      var linePauseInitial = 14;
+      var typeSpeedScroll = 3;
+      var linePauseScroll = 16;
+
+      function delay(ms) {
+        return new Promise(function (r) {
+          setTimeout(r, ms);
+        });
+      }
+
+      function caret() {
+        var s = document.createElement("span");
+        s.className = "ai-terminal__cursor";
+        s.setAttribute("aria-hidden", "true");
+        return s;
+      }
+
+      /**
+       * Human-like typing: faster bursts, slower on punctuation/spaces, occasional long pauses
+       * (same idea as TheaterJS-style variable delays)
+       */
+      function naturalCharDelay(ch, prevCh, idx, baseMs, codeHeavy) {
+        var d = baseMs;
+        var alnum = /[\w\u00C0-\u024f]/;
+        if (alnum.test(ch) && prevCh && alnum.test(prevCh)) {
+          d *= 0.84 + Math.random() * 0.12;
+        }
+        if (ch === " ") d += 8 + Math.random() * 32;
+        if (/[.,;，。、；：]/.test(ch)) d += 35 + Math.random() * 75;
+        if (ch === "}" || ch === ")" || ch === "]" || ch === "）" || ch === "］" || ch === "」")
+          d += 18 + Math.random() * 48;
+        if (ch === "{" || ch === "(" || ch === "[" || ch === "（" || ch === "「" || ch === "【")
+          d += 12 + Math.random() * 36;
+        if (ch === '"' || ch === "'" || ch === "`") d += 18 + Math.random() * 62;
+        if (ch === "/" || ch === "\\") d += 6 + Math.random() * 32;
+        if (ch === "→" || ch === "·" || ch === "—") d += 20 + Math.random() * 45;
+        if (ch === "=" || ch === "+" || ch === "-" || ch === ":") d += 4 + Math.random() * 22;
+        d *= 0.86 + Math.random() * 0.36;
+        if (codeHeavy && idx > 3 && Math.random() < 0.065) {
+          d += 55 + Math.random() * 175;
+        }
+        if (!codeHeavy && idx > 8 && Math.random() < 0.04) {
+          d += 40 + Math.random() * 110;
+        }
+        return Math.max(4, Math.round(d));
+      }
+
+      function typeNaturalIntoRow(row, el, text, baseMs, codeHeavy) {
+        var cur = caret();
+        row.appendChild(cur);
+        var i = 0;
+        return new Promise(function (resolve) {
+          function step() {
+            if (i < text.length) {
+              var ch = text[i];
+              i += 1;
+              el.textContent = text.slice(0, i);
+              if (i % 5 === 0 || i === text.length) {
+                trimTerminalViewport();
+              }
+              var prev = i >= 2 ? text[i - 2] : "";
+              var wait = naturalCharDelay(ch, prev, i, baseMs, codeHeavy);
+              setTimeout(step, wait);
+            } else {
+              cur.remove();
+              trimTerminalViewport();
+              resolve();
+            }
+          }
+          step();
+        });
+      }
+
+      async function waitUntilVisible() {
+        while (document.visibilityState === "hidden") {
+          await delay(320);
+        }
+      }
+
+      /** Viewport is fixed — trim oldest .ai-terminal__row nodes from #ai-terminal-out when overflow */
+      function trimTerminalViewport() {
+        var view = out.closest(".ai-terminal__viewport");
+        if (!view) return;
+        requestAnimationFrame(function () {
+          var maxH = view.clientHeight;
+          var guard = 0;
+          while (out.scrollHeight > maxH && out.childElementCount > 1 && guard < 256) {
+            out.firstElementChild.remove();
+            guard += 1;
+          }
+        });
+      }
+
+      async function thinkPause(ms) {
+        var msVar = Math.round(ms * (0.88 + Math.random() * 0.26));
+        var row = document.createElement("div");
+        row.className = "ai-terminal__row";
+        row.setAttribute("aria-hidden", "true");
+        var pr = document.createElement("span");
+        pr.className = "p1";
+        pr.textContent = "$";
+        row.appendChild(pr);
+        row.appendChild(document.createTextNode(" "));
+        var blink = caret();
+        row.appendChild(blink);
+        out.appendChild(row);
+        trimTerminalViewport();
+        await delay(msVar);
+        row.remove();
+        trimTerminalViewport();
+      }
+
+      async function runSequence() {
+        var t0 = Date.now();
+        out.innerHTML = "";
+
+        async function runLineChunk(lines, speed, pause) {
+          for (var li = 0; li < lines.length; li++) {
+            var line = lines[li];
+            var row = document.createElement("div");
+            row.className = "ai-terminal__row";
+            out.appendChild(row);
+            var pauseMs = Math.round(pause * (0.78 + Math.random() * 0.48));
+
+            if (line.t === "cmd") {
+              var pr = document.createElement("span");
+              pr.className = "p1";
+              pr.textContent = "$";
+              row.appendChild(pr);
+              row.appendChild(document.createTextNode(" "));
+              var cmd = document.createElement("span");
+              cmd.className = "p2";
+              row.appendChild(cmd);
+              await typeNaturalIntoRow(row, cmd, line.text, speed, true);
+              await delay(pauseMs);
+              trimTerminalViewport();
+              continue;
+            }
+
+            if (line.t === "out") {
+              var pre = document.createElement("span");
+              if (line.dim) pre.className = "ai-terminal__dim";
+              pre.textContent = "> ";
+              var body = document.createElement("span");
+              if (line.dim) body.className = "ai-terminal__dim";
+              row.appendChild(pre);
+              row.appendChild(body);
+              await typeNaturalIntoRow(row, body, line.text, speed, false);
+              await delay(pauseMs);
+              trimTerminalViewport();
+              continue;
+            }
+
+            if (line.t === "code") {
+              var codeSpan = document.createElement("span");
+              if (line.dim) codeSpan.className = "ai-terminal__dim";
+              row.appendChild(codeSpan);
+              await typeNaturalIntoRow(row, codeSpan, line.text, speed, true);
+              await delay(pauseMs);
+              trimTerminalViewport();
+              continue;
+            }
+
+            if (line.t === "ok") {
+              var span = document.createElement("span");
+              span.className = "p3";
+              row.appendChild(span);
+              await typeNaturalIntoRow(row, span, "> " + line.text, speed, false);
+              await delay(pauseMs);
+              trimTerminalViewport();
+              continue;
+            }
+
+            if (line.t === "done") {
+              var doneSpan = document.createElement("span");
+              doneSpan.className = "p4";
+              row.appendChild(doneSpan);
+              await typeNaturalIntoRow(row, doneSpan, "> " + line.text, speed, false);
+              await delay(Math.round(pauseMs * 1.08 + Math.random() * 22));
+              trimTerminalViewport();
+            }
+          }
+        }
+
+        await runLineChunk(INITIAL_LINES, typeSpeedInitial, linePauseInitial);
+        await thinkPause(THINK_AFTER_INITIAL);
+        await runLineChunk(SCROLL_A, typeSpeedScroll, linePauseScroll);
+        await thinkPause(THINK_AFTER_BLOCK_A);
+        await runLineChunk(SCROLL_B, typeSpeedScroll, linePauseScroll);
+        await thinkPause(THINK_AFTER_BLOCK_B);
+        await runLineChunk(SCROLL_C, typeSpeedScroll, linePauseScroll);
+
+        var prow = document.createElement("div");
+        prow.className = "ai-terminal__row";
+        out.appendChild(prow);
+        var p1e = document.createElement("span");
+        p1e.className = "p1";
+        p1e.textContent = "$";
+        prow.appendChild(p1e);
+        prow.appendChild(document.createTextNode(" "));
+        var blink = caret();
+        prow.appendChild(blink);
+        trimTerminalViewport();
+
+        var rem = CYCLE_MS - (Date.now() - t0);
+        await delay(rem > 0 ? rem : 0);
+      }
+
+      var animStarted = false;
+
+      async function loop() {
+        for (;;) {
+          await waitUntilVisible();
+          await runSequence();
+        }
+      }
+
+      function startAnim() {
+        if (animStarted) return;
+        animStarted = true;
+        loop();
+      }
+
+      if (document.visibilityState === "hidden") {
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") startAnim();
+        });
+      } else {
+        startAnim();
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      var nodes = document.querySelectorAll(".reveal, .reveal-stagger");
+      if (!nodes.length) return;
+
+      function showAll() {
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].classList.add("reveal--visible");
+        }
+      }
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        showAll();
+        return;
+      }
+
+      if (!("IntersectionObserver" in window)) {
+        showAll();
+        return;
+      }
+
+      var io = new IntersectionObserver(
+        function (entries) {
+          for (var i = 0; i < entries.length; i++) {
+            var en = entries[i];
+            if (en.isIntersecting) {
+              en.target.classList.add("reveal--visible");
+              io.unobserve(en.target);
+            }
+          }
+        },
+        { root: null, rootMargin: "0px 0px -6% 0px", threshold: 0.08 }
+      );
+
+      for (var j = 0; j < nodes.length; j++) {
+        io.observe(nodes[j]);
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      var header = document.querySelector(".site-header");
+      var hero = document.querySelector(".landing-hero");
+      if (!header || !hero) return;
+
+      function syncSiteHeaderHeight() {
+        document.documentElement.style.setProperty("--site-header-h", header.offsetHeight + "px");
+      }
+
+      function updateHeaderSolid() {
+        var rect = hero.getBoundingClientRect();
+        if (rect.bottom <= 0) {
+          header.classList.add("is-solid");
+        } else {
+          header.classList.remove("is-solid");
+        }
+      }
+
+      function tick() {
+        syncSiteHeaderHeight();
+        updateHeaderSolid();
+      }
+
+      window.addEventListener("scroll", updateHeaderSolid, { passive: true });
+      window.addEventListener("resize", tick);
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", tick);
+      } else {
+        tick();
+      }
+      window.addEventListener("load", syncSiteHeaderHeight);
+
+      var heroImg = hero.querySelector("img");
+      if (heroImg && !heroImg.complete) {
+        heroImg.addEventListener("load", updateHeaderSolid);
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      var header = document.querySelector(".site-header");
+      var btn = document.querySelector(".site-header__menu-toggle");
+      var backdrop = document.querySelector(".site-header__backdrop");
+      var panel = document.getElementById("header-mobile-panel");
+      if (!header || !btn) return;
+
+      var mqMobile = window.matchMedia("(max-width: 960px)");
+
+      function syncPanelInert() {
+        if (!panel) return;
+        if (mqMobile.matches) {
+          panel.inert = !header.classList.contains("is-menu-open");
+        } else {
+          panel.inert = false;
+        }
+      }
+
+      function setMenuOpen(open) {
+        header.classList.toggle("is-menu-open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+        document.body.style.overflow = open && mqMobile.matches ? "hidden" : "";
+        if (backdrop) backdrop.setAttribute("aria-hidden", open ? "false" : "true");
+        syncPanelInert();
+      }
+
+      btn.addEventListener("click", function () {
+        setMenuOpen(!header.classList.contains("is-menu-open"));
+      });
+
+      if (backdrop) {
+        backdrop.addEventListener("click", function () {
+          setMenuOpen(false);
+        });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") setMenuOpen(false);
+      });
+
+      var links = header.querySelectorAll(".site-header__tab, .site-header__cta");
+      for (var i = 0; i < links.length; i++) {
+        links[i].addEventListener("click", function () {
+          setMenuOpen(false);
+        });
+      }
+
+      window.addEventListener(
+        "resize",
+        function () {
+          if (window.matchMedia("(min-width: 961px)").matches) {
+            setMenuOpen(false);
+          } else {
+            syncPanelInert();
+            if (!header.classList.contains("is-menu-open")) {
+              document.body.style.overflow = "";
+            }
+          }
+        },
+        { passive: true }
+      );
+
+      syncPanelInert();
+    })();
+  </script>
+</body>
+</html>

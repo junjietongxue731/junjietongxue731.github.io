@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>G123 平台接入指南 · G123 开发者中心</title>
+  <meta name="description" content="G123 平台特性、接入流程与接口概览。正式条款以线上文档为准。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-frame: #010101;
+      --tab-active-bg: rgba(255, 255, 255, 0.12);
+      --tab-text-active: rgba(255, 255, 255, 0.8);
+      --tab-text: #f1f1f1;
+      --text-cta: #262626;
+      --footer-border: #222222;
+      --footer-text: rgba(255, 255, 255, 0.6);
+      --brand: #e3ff34;
+      --brand-hover: #ecff5c;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --header-h: 72px;
+      --header-pad-x: 32px;
+      --footer-pad-x: 120px;
+      --footer-min-h: 138px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.6;
+      color: #f4f4f5;
+      background: var(--bg-frame);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      background: var(--bg-frame);
+    }
+
+    .site-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(227, 255, 52, 0) 0%,
+        rgba(227, 255, 52, 0.12) 22%,
+        rgba(227, 255, 52, 0.57) 50%,
+        rgba(227, 255, 52, 0.12) 78%,
+        rgba(227, 255, 52, 0) 100%
+      );
+    }
+
+    .site-header__shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 var(--header-pad-x);
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .site-header__brand {
+      justify-self: start;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .site-header__logo-img {
+      display: block;
+      height: 28px;
+      width: auto;
+    }
+
+    .site-header__dev-icon {
+      display: block;
+      height: 27px;
+      width: auto;
+      max-width: min(101px, 46vw);
+    }
+
+    .site-header__tabs {
+      justify-self: center;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .site-header__tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 5px 16px;
+      border-radius: 24px;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 500;
+      color: var(--tab-text);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .site-header__tab:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .site-header__tab.is-active {
+      background: var(--tab-active-bg);
+      color: var(--tab-text-active);
+      font-weight: 400;
+    }
+
+    .site-header__cta {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      min-width: 68px;
+      padding: 4px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      line-height: 20px;
+      font-weight: 600;
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", var(--font);
+      color: var(--text-cta);
+      background: var(--brand);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+
+    .site-header__cta:hover {
+      background: var(--brand-hover);
+    }
+
+    @media (max-width: 960px) {
+      .site-header__shell {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        row-gap: 16px;
+        height: auto;
+        padding-top: 12px;
+        padding-bottom: 14px;
+      }
+      .site-header { height: auto; }
+      .site-header__brand { order: 1; }
+      .site-header__cta { order: 2; }
+      .site-header__tabs {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+    }
+
+    .doc-layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 40px clamp(16px, 3vw, 32px) 80px;
+      display: grid;
+      grid-template-columns: minmax(200px, 228px) minmax(0, 1fr) minmax(0, 200px);
+      gap: 28px 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .doc-layout {
+        grid-template-columns: minmax(180px, 200px) minmax(0, 1fr);
+      }
+      .doc-toc {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .doc-layout {
+        grid-template-columns: 1fr;
+      }
+      .doc-main {
+        order: -1;
+      }
+    }
+
+    .doc-sidebar {
+      position: sticky;
+      top: calc(var(--header-h) + 12px);
+      align-self: start;
+      max-height: calc(100vh - var(--header-h) - 24px);
+      overflow-y: auto;
+      padding: 4px 4px 12px 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .doc-sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .doc-sidebar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+    }
+
+    .doc-sidebar__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 0 8px 0 4px;
+    }
+
+    .doc-sidebar__title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .doc-sidebar__chevron {
+      display: inline-flex;
+      color: rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .doc-sidebar__list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .doc-sidebar__list li {
+      margin: 0;
+    }
+
+    .doc-sidebar__list a {
+      display: block;
+      padding: 8px 10px;
+      margin-bottom: 2px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.72);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .doc-sidebar__list a:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .doc-sidebar__list a.is-active {
+      background: rgba(227, 255, 52, 0.14);
+      color: var(--brand);
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .doc-sidebar {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        padding: 16px 16px 12px;
+        border-right: none;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+    }
+
+    .doc-main {
+      min-width: 0;
+      max-width: 800px;
+    }
+
+    .doc-toc {
+      position: sticky;
+      top: calc(var(--header-h) + 16px);
+      padding: 16px 0 16px 18px;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .doc-toc__title {
+      margin: 0 0 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .doc-toc ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .doc-toc li {
+      margin-bottom: 8px;
+    }
+
+    .doc-toc a {
+      color: rgba(255, 255, 255, 0.65);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .doc-toc a:hover {
+      color: var(--brand);
+    }
+
+    .doc-toc .doc-toc__sub {
+      margin-top: 6px;
+      padding-left: 12px;
+      border-left: 2px solid rgba(227, 255, 52, 0.25);
+    }
+
+    .doc-toc .doc-toc__sub li {
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .doc-wrap h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .doc-lead {
+      margin: 0 0 32px;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .doc-wrap h2 {
+      margin: 40px 0 16px;
+      padding-top: 8px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #fff;
+      scroll-margin-top: calc(var(--header-h) + 12px);
+    }
+
+    .doc-wrap h2:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    .doc-wrap h3 {
+      margin: 24px 0 12px;
+      font-size: 17px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+      scroll-margin-top: calc(var(--header-h) + 12px);
+    }
+
+    .doc-wrap h4 {
+      margin: 20px 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+      scroll-margin-top: calc(var(--header-h) + 12px);
+    }
+
+    .doc-wrap code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .doc-wrap ul,
+    .doc-wrap ol {
+      margin: 0 0 16px;
+      padding-left: 1.25em;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .doc-wrap li {
+      margin-bottom: 8px;
+    }
+
+    .doc-wrap p {
+      margin: 0 0 16px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .doc-wrap strong {
+      color: rgba(255, 255, 255, 0.95);
+      font-weight: 600;
+    }
+
+    .doc-wrap a.doc-link {
+      color: var(--brand);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(227, 255, 52, 0.35);
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .doc-wrap a.doc-link:hover {
+      color: var(--brand-hover);
+      border-bottom-color: var(--brand-hover);
+    }
+
+    .doc-table-wrap {
+      margin: 0 0 24px;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .doc-table th,
+    .doc-table td {
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .doc-table th {
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.05);
+      white-space: nowrap;
+    }
+
+    .doc-table td {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .doc-table tr:last-child th,
+    .doc-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .doc-table a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    .doc-table a:hover {
+      text-decoration: underline;
+    }
+
+    .doc-tag {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-cta);
+      background: var(--brand);
+    }
+
+    .doc-tag--opt {
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .doc-workflow {
+      margin: 0 0 24px;
+      padding: 20px 22px;
+      border-radius: 12px;
+      border: 1px dashed rgba(227, 255, 52, 0.35);
+      background: rgba(227, 255, 52, 0.06);
+    }
+
+    .doc-workflow p {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .doc-workflow p:last-child {
+      margin-bottom: 0;
+    }
+
+    .doc-tip {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin: 16px 0 20px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(227, 255, 52, 0.2);
+      background: rgba(227, 255, 52, 0.07);
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .doc-tip__icon {
+      flex-shrink: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .doc-note {
+      margin-top: 32px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 13px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .doc-note code {
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .site-footer {
+      background: var(--bg-frame);
+      border-top: 1px solid var(--footer-border);
+    }
+
+    .site-footer__inner {
+      box-sizing: border-box;
+      max-width: 1440px;
+      margin: 0 auto;
+      min-height: var(--footer-min-h);
+      padding: 23px clamp(24px, 8.33vw, var(--footer-pad-x)) 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px 32px;
+    }
+
+    .site-footer__left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+      text-align: left;
+    }
+
+    .site-footer__logo {
+      display: block;
+      height: 28px;
+      width: auto;
+    }
+
+    .site-footer__copy {
+      margin: 0;
+      max-width: 420px;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--footer-text);
+    }
+
+    .site-footer__nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 24px;
+      padding-top: 5px;
+    }
+
+    .site-footer__nav a {
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--footer-text);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .site-footer__nav a:hover {
+      color: var(--brand);
+    }
+
+    @media (max-width: 640px) {
+      .site-footer__inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .site-footer__nav {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__shell">
+      <a class="site-header__brand" href="index.html#top">
+        <img class="site-header__logo-img" src="icon/LOGO.svg" alt="G123" width="80" height="28" decoding="async" />
+        <img class="site-header__dev-icon" src="icon/开发者icon.svg" alt="开发者中心" width="101" height="27" decoding="async" />
+      </a>
+      <nav class="site-header__tabs" aria-label="开发者中心导航">
+        <a class="site-header__tab" href="index.html#top">首页</a>
+        <a class="site-header__tab" href="https://g123.jp/?lang=zh-TW" target="_blank" rel="noopener noreferrer">G123</a>
+        <a class="site-header__tab is-active" href="docs-getting-started.html" aria-current="page">文档</a>
+        <a class="site-header__tab" href="lagent.html">Lagent</a>
+      </nav>
+      <a class="site-header__cta" href="index.html#join">立即开始</a>
+    </div>
+  </header>
+
+  <main class="doc-layout" id="top">
+    <nav class="doc-sidebar" aria-label="Docs">
+      <div class="doc-sidebar__head">
+        <p class="doc-sidebar__title">Docs</p>
+        <span class="doc-sidebar__chevron" aria-hidden="true">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      </div>
+      <ul class="doc-sidebar__list">
+        <li><a href="docs-getting-started.html" class="is-active" aria-current="page">G123平台接入指南</a></li>
+        <li><a href="https://developers.g123.jp/docs/preparation" rel="noopener noreferrer" target="_blank">翻译工具</a></li>
+        <li><a href="https://developers.g123.jp/docs/login" rel="noopener noreferrer" target="_blank">账号</a></li>
+        <li><a href="https://developers.g123.jp/docs/payment" rel="noopener noreferrer" target="_blank">支付</a></li>
+        <li><a href="https://developers.g123.jp/docs/log" rel="noopener noreferrer" target="_blank">打点</a></li>
+        <li><a href="https://developers.g123.jp/docs/cs" rel="noopener noreferrer" target="_blank">客服</a></li>
+        <li><a href="https://developers.g123.jp/docs/gift" rel="noopener noreferrer" target="_blank">礼包</a></li>
+        <li><a href="https://developers.g123.jp/docs/data-analysis" rel="noopener noreferrer" target="_blank">活动</a></li>
+        <li><a href="https://developers.g123.jp/docs/others" rel="noopener noreferrer" target="_blank">附加功能</a></li>
+        <li><a href="https://developers.g123.jp/docs/infra" rel="noopener noreferrer" target="_blank">部署</a></li>
+        <li><a href="https://developers.g123.jp/docs/faq" rel="noopener noreferrer" target="_blank">常见问题</a></li>
+        <li><a href="https://developers.g123.jp/docs/globalization" rel="noopener noreferrer" target="_blank">国际化对应</a></li>
+        <li><a href="https://developers.g123.jp/docs/jssdk" rel="noopener noreferrer" target="_blank">JS SDK</a></li>
+        <li><a href="https://developers.g123.jp/docs/push-message" rel="noopener noreferrer" target="_blank">消息推送</a></li>
+        <li><a href="https://developers.g123.jp/docs/user-im-bind" rel="noopener noreferrer" target="_blank">查询用户IM绑定</a></li>
+        <li><a href="https://developers.g123.jp/docs/cloud-game" rel="noopener noreferrer" target="_blank">云游戏</a></li>
+        <li><a href="https://developers.g123.jp/docs/friends" rel="noopener noreferrer" target="_blank">好友系统</a></li>
+      </ul>
+    </nav>
+    <article class="doc-main doc-wrap" aria-labelledby="doc-title">
+      <h1 id="doc-title">G123 平台接入指南</h1>
+      <p class="doc-lead">以下内容与 <a class="doc-link" href="https://developers.g123.jp/docs/getting-started" rel="noopener noreferrer" target="_blank">G123 Developers 官方文档</a> 保持一致，便于在本地站点内阅读；接口细节、流程图与更新请以官方站点为准。</p>
+
+      <h2 id="section-1">一、G123 平台特性</h2>
+      <ul>
+        <li>G123 平台主打 <strong>H5 网页游戏</strong>，开发适配时请参考最佳实践。</li>
+        <li>G123 用户<strong>无需注册账号</strong>，进入游戏即为其分配唯一的用户 ID（<strong>G123 ID</strong>）。</li>
+        <li>G123 平台支持<strong>多语言切换</strong>。</li>
+        <li>G123 平台提供<strong>推荐多语言字体下载</strong>，开发多语言游戏版本时，请参照下载使用。</li>
+        <li>G123 平台支持<strong>多币种支付</strong>。</li>
+      </ul>
+
+      <h2 id="section-2">二、接入流程概述</h2>
+      <div class="doc-workflow">
+        <p>官方文档中以流程图（workflow）展示从准备到上线的完整接入路径。</p>
+        <p>请直接查看：<a class="doc-link" href="https://developers.g123.jp/docs/getting-started" rel="noopener noreferrer" target="_blank">官方页面 · 接入流程概述</a>（含图示）。</p>
+      </div>
+
+      <h2 id="section-3">三、G123 平台接口 / 文档列表</h2>
+      <p>下表汇总平台各模块文档入口与建议接入阶段（链接指向官方站点）。</p>
+      <div class="doc-table-wrap" role="region" aria-label="接口与文档列表">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th scope="col">平台接口 / 文档</th>
+              <th scope="col">说明</th>
+              <th scope="col">接入阶段</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="doc-tag">必接</span><a href="https://developers.g123.jp/docs/preparation" rel="noopener noreferrer" target="_blank">翻译</a></td>
+              <td>可上传原文文本，并下载译文</td>
+              <td>游戏制作</td>
+            </tr>
+            <tr>
+              <td><span class="doc-tag">必接</span><a href="https://developers.g123.jp/docs/login" rel="noopener noreferrer" target="_blank">账号</a></td>
+              <td>获取 G123 用户唯一 ID 及国际化参数等账号信息</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><span class="doc-tag">必接</span><a href="https://developers.g123.jp/docs/payment" rel="noopener noreferrer" target="_blank">支付</a></td>
+              <td>接入 G123 平台支付系统（多币种支持）</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><span class="doc-tag">必接</span><a href="https://developers.g123.jp/docs/log" rel="noopener noreferrer" target="_blank">打点</a></td>
+              <td>向 G123 平台上报重要的日志数据</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><span class="doc-tag">必接</span><a href="https://developers.g123.jp/docs/cs" rel="noopener noreferrer" target="_blank">客服</a></td>
+              <td>调起 G123 平台客服系统</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><span class="doc-tag">必接</span><a href="https://developers.g123.jp/docs/gift" rel="noopener noreferrer" target="_blank">礼包</a></td>
+              <td>提供 popup API 接口给平台，调用 gift API 获取礼包信息</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><span class="doc-tag">必接</span><a href="https://developers.g123.jp/docs/data-analysis" rel="noopener noreferrer" target="_blank">活动</a></td>
+              <td>游戏内活动效果数据分析用</td>
+              <td>上线前正式环境</td>
+            </tr>
+            <tr>
+              <td><span class="doc-tag doc-tag--opt">选接</span><a href="https://developers.g123.jp/docs/others" rel="noopener noreferrer" target="_blank">附加功能</a></td>
+              <td>G123 SNS 分享 / 绑定 / 切换账号等选接 API</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><a href="https://developers.g123.jp/docs/infra" rel="noopener noreferrer" target="_blank">部署</a></td>
+              <td>申请 Infra 资源与发布游戏（建议接入平台前完成 <strong>MVP 部署</strong>）</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><a href="https://developers.g123.jp/docs/faq" rel="noopener noreferrer" target="_blank">常见问题</a></td>
+              <td>关于接入平台时的常见问题</td>
+              <td>正式环境</td>
+            </tr>
+            <tr>
+              <td><a href="https://developers.g123.jp/docs/globalization" rel="noopener noreferrer" target="_blank">国际化对应</a></td>
+              <td>国际化参数详解</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><a href="https://developers.g123.jp/docs/jssdk" rel="noopener noreferrer" target="_blank">JS SDK</a></td>
+              <td>JS SDK</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><a href="https://developers.g123.jp/docs/push-message" rel="noopener noreferrer" target="_blank">消息推送</a></td>
+              <td>Push Message</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><a href="https://developers.g123.jp/docs/user-im-bind" rel="noopener noreferrer" target="_blank">查询用户 IM 绑定</a></td>
+              <td>User IM Bind</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><a href="https://developers.g123.jp/docs/cloud-game" rel="noopener noreferrer" target="_blank">云游戏</a></td>
+              <td>云端串流与接入说明（选接）</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+            <tr>
+              <td><a href="https://developers.g123.jp/docs/friends" rel="noopener noreferrer" target="_blank">好友系统</a></td>
+              <td>Friend System</td>
+              <td>测试环境 &amp; 正式环境</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="section-4">四、接入须知</h2>
+
+      <h3 id="section-4-1">多语言切换技术要点</h3>
+      <p>平台默认所有游戏后续都会进行海外投放，游戏国际化的技术实现请提前同步以下几点。</p>
+      <ul>
+        <li><strong>游戏的多语言支持</strong>：玩家可以在游戏内自由<strong>切换语言</strong>。</li>
+      </ul>
+      <div class="doc-tip" role="note">
+        <span class="doc-tip__icon" aria-hidden="true">💡</span>
+        <div>请务必确认对游戏切语言的支持，必要时烦请提前做好游戏架构更新。</div>
+      </div>
+      <ul>
+        <li><strong>玩家进入游戏时的语言</strong>：始终根据平台透传的相关<strong>语言</strong>参数，展示给玩家对应的语言界面。</li>
+        <li><strong>切换语言时与平台的联动</strong>：玩家在游戏内切换语言时，需要将切换的目标<strong>语言</strong>参数通知平台。</li>
+        <li><strong>海外多币种支持</strong>：始终根据平台透传的<strong>币种</strong>参数，使用该币种的固定价目表来展示金额，以及创建订单。（创建订单时传递的金额和币种一定要匹配）</li>
+        <li><strong>支持全球玩家混服等数据互动</strong>：后台全球玩家数据互通，infra 单地区单系统即可。（阿里云日本区，全球玩家访问速度没问题）</li>
+      </ul>
+      <p>接入详情请参照：<a class="doc-link" href="https://developers.g123.jp/docs/globalization" rel="noopener noreferrer" target="_blank">国际化详细文档</a>。</p>
+
+      <h3 id="section-4-2">其他须知</h3>
+      <ol>
+        <li>所有 API 请走<strong>后端</strong>，不要将平台 key 等暴露在前端显示。</li>
+        <li>网络不稳定或支付测试报错时请尝试连接 VPN 后重试。</li>
+        <li>控制台偶有报错是由于网络不稳定，属于正常情况，持续报错才有问题。</li>
+        <li>平台提供了登录支付模拟 demo。</li>
+        <li>平台测试环境数据库 15 分钟无动作会自动休眠，发送一次请求后即可唤醒数据库，等待 1～2 分钟即可。</li>
+      </ol>
+
+      <h2 id="section-5">五、最佳实践</h2>
+
+      <h3 id="section-5-1">资源加载</h3>
+      <ul>
+        <li>图片等静态资源尽量不要做加密处理。很多设备的加解密性能很差，影响游戏加载速度。</li>
+        <li>尽早发现功能上的加载热点（例如某个功能点开需要数十个资源请求），做好相关资源的提前加载。</li>
+        <li>在不影响玩家体验的前提下，尽量压缩游戏资源，以加快 CDN 下载速度与减少资源内存占用。（CDN 自动压缩的对象资源最大 10M）</li>
+        <li>游戏整体的静态资源尽量做到分批加载。例如加载完游戏首屏的资源下载量 20M，通过新手教程的资源下载量 50M 等。（以页游的推广策略与留存来看，大多数玩家可能在前期离开，CDN 的按量成本需要做好控制）</li>
+        <li>游戏使用 Cocos 引擎时，前端 <code>maxConcurrency</code> 与 <code>maxRequestsPerFrame</code> 配置可尽量调大些。现在连接都是 HTTP/2，调大这些参数会加载得更快，尤其对于数量多的小文件。</li>
+        <li>同上，使用白鹭引擎时，通过 <code>setMaxLoadingThread()</code> 增加资源并发加载数。</li>
+      </ul>
+
+      <h3 id="section-5-2">JS 代码压缩</h3>
+      <p>代码混淆会使 JS 文件大小急剧增加，使游戏加载速度变慢，因此不推荐对 JS 进行代码混淆。可以使用 Terser / UglifyJS 等工具对代码进行压缩。</p>
+
+      <h3 id="section-5-3">游戏体验相关</h3>
+
+      <h4 id="section-5-3a">关于游戏服务器选服</h4>
+      <ul>
+        <li>游戏服务器命名统一从 S1、S2、S3 的形式递增往下命名，无需特殊命名名称。</li>
+        <li>游戏载入时不要停留在选服页面，直接进入游戏，仅在用户在设定中选择服务器时才显示选服确认页面。</li>
+      </ul>
+
+      <h4 id="section-5-3b">关于游戏内常规运营活动</h4>
+      <ul>
+        <li>游戏内签到功能，尽量做到用户登录后直接弹出来，自动为用户点击签到并领取奖励。</li>
+      </ul>
+
+      <h3 id="section-5-4">平台游戏实例</h3>
+      <p>官方文档中列举的平台游戏实例如：<strong>WIXOSS Queensblade</strong> 等，可在 <a class="doc-link" href="https://developers.g123.jp/docs/getting-started" rel="noopener noreferrer" target="_blank">官方接入指南</a> 页面查看配图与说明。</p>
+
+      <p class="doc-note">本页为本地展示副本，与线上一致性以 <a class="doc-link" href="https://developers.g123.jp/docs/getting-started">developers.g123.jp</a> 为准。站内导航仍使用 <code>docs-getting-started.html</code>。</p>
+    </article>
+
+    <nav class="doc-toc" aria-label="本页目录">
+      <p class="doc-toc__title">本页目录</p>
+      <ul>
+        <li><a href="#section-1">一、G123 平台特性</a></li>
+        <li><a href="#section-2">二、接入流程概述</a></li>
+        <li><a href="#section-3">三、平台接口 / 文档列表</a></li>
+        <li>
+          <a href="#section-4">四、接入须知</a>
+          <ul class="doc-toc__sub">
+            <li><a href="#section-4-1">多语言切换技术要点</a></li>
+            <li><a href="#section-4-2">其他须知</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#section-5">五、最佳实践</a>
+          <ul class="doc-toc__sub">
+            <li><a href="#section-5-1">资源加载</a></li>
+            <li><a href="#section-5-2">JS 代码压缩</a></li>
+            <li><a href="#section-5-3">游戏体验相关</a></li>
+            <li><a href="#section-5-3a">关于游戏服务器选服</a></li>
+            <li><a href="#section-5-3b">关于游戏内常规运营活动</a></li>
+            <li><a href="#section-5-4">平台游戏实例</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__left">
+        <img class="site-footer__logo" src="icon/LOGO.svg" alt="G123" width="80" height="28" decoding="async" />
+        <p class="site-footer__copy">© CTW Inc. All Rights Reserved. Nasdaq Listed.</p>
+      </div>
+      <nav class="site-footer__nav" aria-label="页脚">
+        <a href="index.html#games">G123 游戏</a>
+        <a href="#">关于</a>
+        <a href="#">条款</a>
+        <a href="#">隐私</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

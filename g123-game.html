@@ -1,0 +1,5846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G123 Game Platform Redesign — 作品集详情</title>
+  <link rel="icon" type="image/png" sizes="256x256" href="./favicon.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@200;300;400;500;600;700;900&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-void: #000000;
+      --bg-plate: #09090b;
+      --bg-plate-soft: #0d0d10;
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.66);
+      --text-tertiary: rgba(255, 255, 255, 0.48);
+      --accent: #e3ff34;
+      --accent-soft: rgba(227, 255, 52, 0.14);
+      --ai-glow-a: rgba(114, 96, 255, 0.28);
+      --ai-glow-b: rgba(74, 178, 255, 0.2);
+      --hairline: rgba(255, 255, 255, 0.085);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-cn: 'Alibaba PuHuiTi 3.0', 'AlibabaPuHuiTi-3', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-draft: cubic-bezier(0.22, 1, 0.36, 1);
+      --gallery-max: 1320px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-cn);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-void);
+      overflow-x: clip;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 1.5px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* Interactive Floating Background Dot Field */
+    #bgDotField {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =========================================================
+       Whisper-Quiet Top Navigation
+    ========================================================= */
+    .gal-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      padding: 0 calc(max(0px, (100vw - var(--gallery-max)) / 2) + clamp(24px, 5vw, 56px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #000000;
+      z-index: 100;
+    }
+
+    .gal-nav-back,
+    .gal-nav-links {
+      pointer-events: auto;
+    }
+
+    .gal-nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.62);
+      transition: color 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .gal-nav-back .arrow {
+      display: inline-block;
+      transition: transform 0.35s var(--ease-calm);
+    }
+
+    .gal-nav-back:hover {
+      color: #ffffff;
+    }
+
+    .gal-works-wrap {
+      position: relative;
+      pointer-events: auto;
+    }
+
+    .gal-works-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: transparent;
+      border: none;
+      padding: 4px 0;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.25s ease;
+    }
+
+    .gal-works-btn:hover,
+    .gal-works-btn[aria-expanded="true"] {
+      color: var(--ink);
+    }
+
+    .gal-works-dots {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, 3px);
+      grid-template-rows: repeat(3, 3px);
+      gap: 4px;
+      align-content: center;
+      justify-content: center;
+      transition: transform 0.35s var(--ease-calm);
+    }
+
+    .gal-works-dots span {
+      width: 2.5px;
+      height: 2.5px;
+      border-radius: 50%;
+      background: currentColor;
+      transition: background-color 0.25s ease;
+    }
+
+    .gal-works-btn:hover .gal-works-dots,
+    .gal-works-btn[aria-expanded="true"] .gal-works-dots {
+      transform: scale(1.1);
+    }
+
+    .gal-works-btn:hover .gal-works-dots span:nth-child(even),
+    .gal-works-btn[aria-expanded="true"] .gal-works-dots span:nth-child(even) {
+      background: var(--accent);
+    }
+
+    .gal-works-menu {
+      position: absolute;
+      top: calc(100% + 12px);
+      right: 0;
+      width: min(312px, calc(100vw - 32px));
+      padding: 8px;
+      background: rgba(10, 10, 12, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition:
+        opacity 0.22s ease,
+        transform 0.26s var(--ease-calm),
+        visibility 0.22s ease;
+      z-index: 120;
+    }
+
+    .gal-works-menu.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .gal-works-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .gal-works-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .gal-works-item.is-current {
+      background: rgba(227, 255, 52, 0.06);
+      border-color: rgba(227, 255, 52, 0.35);
+    }
+
+    .gal-works-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .gal-works-item-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .gal-works-item-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .gal-works-current-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .gal-works-current-pill::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .gal-works-item-arrow {
+      flex-shrink: 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.42);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .gal-works-item:hover .gal-works-item-arrow {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    .gal-nav-back:hover .arrow {
+      transform: translateX(-3px);
+    }
+
+    .gal-nav-links {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 2vw, 28px);
+    }
+
+    .gal-nav-link {
+      position: relative;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.44);
+      padding: 6px 0;
+      transition: color 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .gal-nav-link:hover {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .gal-nav-link.is-active {
+      color: #ffffff;
+      font-weight: 400;
+    }
+
+    /* =========================================================
+       Cursor-Reactive Glass Sheen for #design-plates (.ask-push)
+    ========================================================= */
+    .ask-push {
+      position: relative;
+      transition: box-shadow 0.45s var(--ease-calm), border-color 0.35s ease;
+    }
+
+    .ask-push.is-hot {
+      box-shadow: 0 24px 60px -34px rgba(227, 255, 52, 0.28), 0 0 40px -16px rgba(227, 255, 52, 0.14);
+    }
+
+    .ask-push_glow,
+    .ask-push_edge {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .ask-push.is-hot > .ask-push_glow,
+    .ask-push.is-hot > .ask-push_edge {
+      opacity: 1;
+    }
+
+    .ask-push_glow {
+      z-index: 1;
+      background-image:
+        radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0) 62%),
+        radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(227, 255, 52, 0.075), rgba(227, 255, 52, 0) 70%);
+    }
+
+    .ask-push_edge {
+      z-index: 4;
+      padding: 1px;
+      background-image: radial-gradient(
+        200px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(244, 255, 168, 0.88),
+        rgba(227, 255, 52, 0.38) 42%,
+        rgba(227, 255, 52, 0) 72%
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+
+    /* =========================================================
+       Gallery Rooms & Serene Rhythm
+    ========================================================= */
+    .gal-room {
+      position: relative;
+      width: 100%;
+      padding: clamp(104px, 13vh, 172px) clamp(20px, 5vw, 72px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .gal-room--opening {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: auto;
+      padding: 52px 0 0;
+      background-color: #000000;
+    }
+
+    .hero-sticky {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: calc(100vh - 52px);
+      padding: 0 clamp(20px, 5vw, 72px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-color: #000000;
+    }
+
+    .hero-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-bg-video--intro {
+      opacity: 1;
+      transition: opacity 0.2s ease-out;
+    }
+
+    .hero-bg-video--intro.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hero-bg-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 0.75) 5%,
+        rgba(0, 0, 0, 0.75) 80%,
+        rgba(0, 0, 0, 1) 100%
+      );
+    }
+
+    .gal-room--flush {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .gal-inner {
+      width: min(100%, var(--gallery-max));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .gal-inner--wide {
+      width: min(100%, 1440px);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 1.0s var(--ease-calm),
+        transform 1.0s var(--ease-calm);
+      will-change: opacity, transform;
+    }
+
+    .reveal.is-inview {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-d1 { transition-delay: 90ms; }
+    .reveal-d2 { transition-delay: 180ms; }
+    .reveal-d3 { transition-delay: 270ms; }
+
+    /* =========================================================
+       Typography — Quiet, High Contrast, Zero Kicker Clutter
+    ========================================================= */
+    .gal-opening-head {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 980px;
+      padding: 0 20px;
+    }
+
+    .gal-brand-mark {
+      display: inline-flex;
+      justify-content: center;
+      margin-bottom: 24px;
+      opacity: 0.94;
+    }
+
+    .gal-brand-mark img {
+      height: 22px;
+      width: auto;
+    }
+
+    .gal-h1 {
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-size: clamp(36px, 5.1vw, 76px);
+      line-height: 1.12;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      text-wrap: balance;
+      text-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      perspective: 700px;
+    }
+
+    .gal-h1 .hero-line {
+      display: block;
+    }
+
+    .gal-h1 .hero-word {
+      display: inline-block;
+      margin-right: 0.28em;
+      color: rgba(255, 255, 255, 0.22);
+      animation: heroWordWave 460ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) forwards;
+      will-change: color, text-shadow;
+    }
+
+    .gal-h1 .hero-word:last-child {
+      margin-right: 0;
+    }
+
+    .gal-subtitle {
+      margin-top: 22px;
+      font-size: clamp(16px, 1.5vw, 21px);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.86);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: heroSubFade 480ms cubic-bezier(0.22, 1, 0.36, 1) 520ms forwards;
+    }
+
+    @keyframes heroWordWave {
+      0% {
+        color: rgba(255, 255, 255, 0.22);
+        text-shadow: none;
+      }
+      26% {
+        color: var(--accent);
+        text-shadow: 0 0 20px rgba(227, 255, 52, 0.45);
+      }
+      68%, 100% {
+        color: var(--text-primary);
+        text-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    @keyframes heroSubFade {
+      0% {
+        opacity: 0;
+        transform: translateY(12px);
+        filter: blur(3px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+    }
+
+    .gal-room-head {
+      text-align: center;
+      max-width: 760px;
+      margin-bottom: clamp(48px, 6.5vh, 84px);
+    }
+
+    .gal-h2 {
+      font-size: clamp(26px, 2.8vw, 42px);
+      font-weight: 300;
+      line-height: 1.32;
+      letter-spacing: 0.015em;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    .gal-h3 {
+      font-size: clamp(18px, 1.6vw, 24px);
+      font-weight: 300;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .gal-thesis {
+      margin-top: 20px;
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.88;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+    }
+
+    .gal-statement {
+      font-size: clamp(24px, 2.75vw, 40px);
+      font-weight: 200;
+      line-height: 1.56;
+      letter-spacing: 0.015em;
+      color: rgba(255, 255, 255, 0.88);
+      text-wrap: balance;
+    }
+
+    .gal-statement em {
+      font-style: normal;
+      font-weight: 400;
+      color: #ffffff;
+    }
+
+    /* Bare North Star Figures */
+    .gal-metrics {
+      margin-top: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 36px clamp(44px, 6vw, 96px);
+    }
+
+    .gal-metric {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gal-metric-num {
+      font-family: var(--font-display);
+      font-size: clamp(34px, 3.4vw, 48px);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+
+    .gal-metric-num i {
+      font-style: normal;
+      font-family: var(--font-cn);
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--accent);
+      margin-left: 5px;
+    }
+
+    .gal-metric-txt {
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================
+       Bottom 3D Dual Space Black iPhone 17 Pro Stage (Reserved)
+    ========================================================= */
+    .gal-room--3d-stage {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 200vh;
+      min-height: 1200px;
+      padding: 0;
+      background-color: #000000;
+    }
+
+    .stage-3d-sticky {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      min-height: 640px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(56% 52% at 50% 50%, #101014 0%, #050507 52%, #000000 100%);
+    }
+
+    .hero-duo-wrap {
+      position: relative;
+      z-index: 2;
+      width: min(96vw, 1140px);
+      height: clamp(500px, 82vh, 840px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .hero-duo-wrap:active {
+      cursor: grabbing;
+    }
+
+    .hero-duo-glow {
+      position: absolute;
+      inset: 4% 8% 10%;
+      background: radial-gradient(
+        52% 48% at 50% 44%,
+        rgba(255, 255, 255, 0.06) 0%,
+        rgba(227, 255, 52, 0.02) 42%,
+        rgba(0, 0, 0, 0) 76%
+      );
+      pointer-events: none;
+    }
+
+    #hero3dCanvas {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.45s var(--ease-calm);
+    }
+
+    #hero3dCanvas.is-ready {
+      opacity: 1;
+    }
+
+    .hero-duo-fallback {
+      display: none;
+      position: relative;
+      z-index: 2;
+      width: min(84vw, 620px);
+      aspect-ratio: 1303 / 1883;
+    }
+
+    .hero-duo-fallback.is-active {
+      display: block;
+    }
+
+    .hero-phone {
+      position: absolute;
+      display: block;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .hero-phone--back {
+      left: 44.8964%;
+      top: 0%;
+      width: 55.1036%;
+      height: 89.8035%;
+      z-index: 1;
+    }
+
+    .hero-phone--front {
+      left: 0%;
+      top: 10.1965%;
+      width: 55.0269%;
+      height: 89.8035%;
+      z-index: 2;
+    }
+
+    .pill-tab {
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      color: var(--text-tertiary);
+      transition: color 0.25s ease, background-color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .pill-tab:hover {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .pill-tab.is-active {
+      background: rgba(255, 255, 255, 0.11);
+      color: #ffffff;
+      font-weight: 400;
+    }
+
+    /* =========================================================
+       Room 2: Sticky Damped 2-Line Chinese Dual-Color Manifesto
+    ========================================================= */
+    .gal-room--manifesto {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 220vh;
+      min-height: 1450px;
+      padding: 0;
+      background-color: transparent;
+    }
+
+    .manifesto-sticky {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      min-height: 620px;
+      padding: 52px clamp(24px, 5vw, 72px) 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .manifesto-line {
+      max-width: 1080px;
+      font-family: var(--font-cn);
+      font-size: clamp(24px, 3.1vw, 46px);
+      font-weight: 200;
+      line-height: 1.62;
+      letter-spacing: 0.03em;
+      color: rgba(255, 255, 255, 0.2);
+      text-align: center;
+    }
+
+    .m-word {
+      display: inline;
+      color: rgba(255, 255, 255, 0.2);
+      transition: color 0.24s ease, text-shadow 0.24s ease;
+    }
+
+    .m-word.is-leading {
+      color: var(--accent);
+      text-shadow: 0 0 24px rgba(227, 255, 52, 0.52);
+    }
+
+    .m-word.is-lit {
+      color: #ffffff;
+      text-shadow: none;
+    }
+
+    /* =========================================================
+       Big Module: 3 Core Highlights (Sharp Architectural Wireframe)
+    ========================================================= */
+    #targets {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    #targets > .gal-inner {
+      width: min(100%, 1300px);
+      padding: 0 clamp(44px, 5vw, 72px);
+    }
+
+    .targets-grid {
+      position: relative;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .target-card {
+      position: relative;
+      padding: 0;
+      border-radius: 0;
+      background: linear-gradient(155deg, rgba(16, 16, 20, 0.88) 0%, rgba(10, 10, 13, 0.94) 100%);
+      border: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0;
+      overflow: hidden;
+      isolation: isolate;
+      transition: transform 0.35s var(--ease-calm), box-shadow 0.45s var(--ease-calm);
+    }
+
+    .target-card.is-hot {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 24px 60px -34px rgba(227, 255, 52, 0.24);
+    }
+
+    .target-head,
+    .target-anim {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Crisp 90-degree architectural corner ticks */
+    .target-card::before,
+    .target-card::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .target-card::before {
+      top: 0;
+      left: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+      border-left: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .target-card::after {
+      bottom: 0;
+      right: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+      border-right: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .target-head {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: clamp(28px, 3vw, 40px);
+    }
+
+    .target-num {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(44px, 4.2vw, 60px);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+
+    .target-num i {
+      font-style: normal;
+      font-family: var(--font-cn);
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--accent);
+      margin-left: 6px;
+    }
+
+    .target-title {
+      font-size: 17px;
+      font-weight: 400;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+
+    .target-desc {
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.72;
+      color: var(--text-secondary);
+    }
+
+    .target-anim {
+      position: relative;
+      height: 184px;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 20px clamp(24px, 2.6vw, 34px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .anim-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .anim-search-type {
+      display: inline-block;
+      overflow: hidden;
+      white-space: nowrap;
+      width: 0;
+      border-right: 1.5px solid var(--accent);
+      animation: typeQuery 4.6s steps(8, end) infinite;
+    }
+
+    .anim-search-result {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(227, 255, 52, 0.05);
+      border: 1px solid rgba(227, 255, 52, 0.34);
+      animation: popResult 4.6s var(--ease-calm) infinite;
+    }
+
+    .anim-search-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .anim-game-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #d63a5a, #2c1522);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+    }
+
+    .anim-game-name {
+      font-size: 12px;
+      font-weight: 400;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .anim-game-sub {
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.5);
+      white-space: nowrap;
+    }
+
+    .anim-start-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #09090b;
+      font-size: 10.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(227, 255, 52, 0.32);
+    }
+
+    @keyframes typeQuery {
+      0%, 10% { width: 0; border-color: var(--accent); }
+      32%, 82% { width: 7.4em; border-color: var(--accent); }
+      92%, 100% { width: 0; border-color: transparent; }
+    }
+
+    @keyframes popResult {
+      0%, 30% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      44%, 82% { opacity: 1; transform: translateY(0) scale(1); }
+      94%, 100% { opacity: 0; transform: translateY(6px) scale(0.98); }
+    }
+
+    .anim-screens-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      height: 100%;
+    }
+
+    .anim-mini-phone {
+      width: 104px;
+      height: 136px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #0b0b0f;
+      overflow: hidden;
+      padding: 8px;
+      position: relative;
+    }
+
+    .anim-feed-track {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: feedGlide 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .anim-feed-block {
+      height: 52px;
+      border-radius: 8px;
+      padding: 7px 8px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .anim-feed-block.is-hero {
+      background: linear-gradient(135deg, rgba(227, 255, 52, 0.14), rgba(255, 255, 255, 0.04));
+      border-color: rgba(227, 255, 52, 0.28);
+    }
+
+    .anim-feed-bar {
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.28);
+      width: 62%;
+    }
+
+    .anim-feed-tag {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .anim-rail-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      padding-left: 12px;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .anim-rail-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      white-space: nowrap;
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    .anim-rail-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .anim-rail-step:nth-child(1) { animation: railPulse1 5.4s infinite; }
+    .anim-rail-step:nth-child(2) { animation: railPulse2 5.4s infinite; }
+    .anim-rail-step:nth-child(3) { animation: railPulse3 5.4s infinite; }
+
+    @keyframes feedGlide {
+      0%, 22% { transform: translateY(0); }
+      33%, 55% { transform: translateY(-48px); }
+      66%, 88% { transform: translateY(-96px); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes railPulse1 {
+      0%, 26% { color: var(--accent); }
+      33%, 96% { color: rgba(255, 255, 255, 0.38); }
+      100% { color: var(--accent); }
+    }
+
+    @keyframes railPulse2 {
+      0%, 28% { color: rgba(255, 255, 255, 0.38); }
+      34%, 58% { color: var(--accent); }
+      65%, 100% { color: rgba(255, 255, 255, 0.38); }
+    }
+
+    @keyframes railPulse3 {
+      0%, 60% { color: rgba(255, 255, 255, 0.38); }
+      66%, 92% { color: var(--accent); }
+      100% { color: rgba(255, 255, 255, 0.38); }
+    }
+
+    .anim-chips-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .anim-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.56);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .anim-chip--rpg {
+      animation: chipFocus 4.8s infinite;
+    }
+
+    .anim-filter-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .anim-fcard {
+      padding: 8px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .anim-fcard > span:first-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .anim-fcard--hit {
+      animation: cardHit 4.8s infinite;
+    }
+
+    .anim-fcard--dim {
+      animation: cardDim 4.8s infinite;
+    }
+
+    @keyframes chipFocus {
+      0%, 16% { background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.56); border-color: rgba(255, 255, 255, 0.09); }
+      26%, 84% { background: var(--accent); color: #09090b; border-color: var(--accent); font-weight: 500; }
+      94%, 100% { background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.56); border-color: rgba(255, 255, 255, 0.09); }
+    }
+
+    @keyframes cardHit {
+      0%, 24% { border-color: rgba(255, 255, 255, 0.08); transform: scale(1); }
+      38%, 84% { border-color: rgba(227, 255, 52, 0.55); background: rgba(227, 255, 52, 0.08); transform: scale(1.02); }
+      95%, 100% { border-color: rgba(255, 255, 255, 0.08); transform: scale(1); }
+    }
+
+    @keyframes cardDim {
+      0%, 24% { opacity: 1; }
+      36%, 84% { opacity: 0.28; }
+      95%, 100% { opacity: 1; }
+    }
+
+    /* =========================================================
+       hole.money-Inspired 3-Screen 3D Legacy Phone Walkthrough
+    ========================================================= */
+    .hole-section {
+      position: relative;
+      width: 100%;
+      height: 520vh;
+      min-height: 3600px;
+      background-color: transparent;
+    }
+
+    .hole-sticky {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      min-height: 680px;
+      padding-top: 52px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: transparent;
+    }
+
+    .hole-progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      z-index: 6;
+      opacity: 0.9;
+    }
+
+    .hole-ticks {
+      position: absolute;
+      left: clamp(18px, 3vw, 42px);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 6;
+    }
+
+    .hole-tick {
+      width: 12px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.42);
+      border-radius: 2px;
+      padding: 8px 0;
+      background-clip: content-box;
+      transition: width 0.35s var(--ease-calm), background-color 0.35s ease;
+    }
+
+    .hole-tick.is-active {
+      width: 26px;
+      background-color: var(--accent);
+    }
+
+    .hole-stage {
+      position: relative;
+      z-index: 3;
+      width: min(100%, 1300px);
+      height: 100%;
+      padding: 0 clamp(44px, 5vw, 72px);
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) minmax(280px, 380px) minmax(260px, 1fr);
+      align-items: center;
+      gap: clamp(20px, 3.2vw, 48px);
+    }
+
+    .hole-col {
+      position: relative;
+      height: 440px;
+      opacity: 0;
+      transform: translateY(22px);
+      filter: blur(6px);
+      transition:
+        opacity 0.78s var(--ease-calm),
+        transform 0.78s var(--ease-calm),
+        filter 0.78s var(--ease-calm);
+    }
+
+    .hole-section.is-entered .hole-col {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .hole-section.is-entered .hole-col--right {
+      transition-delay: 110ms;
+    }
+
+    .hole-step-block {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(22px);
+      filter: blur(8px);
+      pointer-events: none;
+      transition:
+        opacity 0.72s var(--ease-calm),
+        transform 0.72s var(--ease-calm),
+        filter 0.72s var(--ease-calm);
+    }
+
+    .hole-step-block.is-past {
+      transform: translateY(-20px);
+    }
+
+    .hole-step-block.is-active {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+      pointer-events: auto;
+    }
+
+    .hole-col--left .hole-step-block {
+      align-items: flex-start;
+      text-align: left;
+      gap: 0;
+    }
+
+    .hole-accent-bar {
+      width: 28px;
+      height: 2px;
+      background: var(--accent);
+      margin-bottom: 22px;
+      border-radius: 2px;
+    }
+
+    .hole-hl {
+      font-size: clamp(26px, 2.8vw, 42px);
+      font-weight: 300;
+      line-height: 1.32;
+      letter-spacing: 0.015em;
+      color: #ffffff;
+    }
+
+    .hole-dsc {
+      margin-top: 18px;
+      max-width: 340px;
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.8;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .hole-metric-anchor {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      width: 100%;
+      max-width: 300px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .hole-metric-val {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .hole-metric-label {
+      font-size: 13px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .hole-col--right .hole-step-block {
+      align-items: flex-start;
+      text-align: left;
+      gap: 0;
+    }
+
+    .hole-callout {
+      width: 100%;
+      padding: 20px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hole-callout:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .hole-callout-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .hole-callout-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+    }
+
+    .hole-callout:first-child .hole-callout-dot {
+      background: var(--accent);
+    }
+
+    .hole-callout h4 {
+      font-size: 16.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+    }
+
+    .hole-callout p {
+      padding-left: 16px;
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.76;
+      color: rgba(255, 255, 255, 0.52);
+    }
+
+    .hole-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      width: 100%;
+    }
+
+    .hole-tag {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 11.5px;
+      font-weight: 300;
+      letter-spacing: 0.03em;
+    }
+
+    .hole-phone-stage {
+      position: relative;
+      width: 100%;
+      height: min(calc(82vh - 48px), 680px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #legacyHoleCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.6s var(--ease-calm);
+    }
+
+    #legacyHoleCanvas.is-ready {
+      opacity: 1;
+    }
+
+    /* =========================================================
+       Room 3: Double Diamond (Transparent Void, Normalized Title)
+    ========================================================= */
+    .gal-dd-wrap {
+      width: min(94vw, 1380px);
+      background-color: transparent;
+    }
+
+    .dd-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1920 / 950;
+      overflow: hidden;
+      background-color: transparent;
+    }
+
+    .dd-stage {
+      position: absolute;
+      top: -130px;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: top left;
+      background-color: transparent;
+      overflow: visible;
+      user-select: none;
+    }
+
+    .dd-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      display: block;
+      z-index: 3;
+      overflow: visible;
+    }
+
+    .diamond-fill {
+      fill: transparent;
+      opacity: 0;
+      transition: opacity 0.5s var(--ease-draft);
+    }
+
+    .diamond-fill.is-visible {
+      opacity: 1;
+    }
+
+    .dd-text-layer {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .dd-reveal {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.45s var(--ease-calm), transform 0.45s var(--ease-calm), color 0.45s ease, text-shadow 0.45s ease;
+    }
+
+    .dd-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .dd-char {
+      display: inline;
+      color: rgba(255, 255, 255, 0.22);
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
+
+    .dd-char.is-flash {
+      color: var(--accent);
+      text-shadow: 0 0 16px rgba(227, 255, 52, 0.58);
+    }
+
+    .dd-char.is-settled {
+      color: inherit;
+      text-shadow: none;
+    }
+
+    .dd-svg .draw-solid {
+      transition: stroke 0.24s ease, filter 0.24s ease;
+    }
+
+    .dd-svg .draw-solid.is-line-flash {
+      stroke: var(--accent) !important;
+      filter: drop-shadow(0 0 5px rgba(227, 255, 52, 0.6));
+    }
+
+    .dd-main-title {
+      position: absolute;
+      top: 80px;
+      left: 50%;
+      margin-left: -200px;
+      width: 400px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 48px;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      color: #ffffff;
+      text-shadow:
+        0 11px 24px rgba(0, 0, 0, 0.54),
+        0 -0.6px 0.6px rgba(255, 255, 255, 0.6),
+        0 0.8px 0.8px rgba(0, 0, 0, 0.25);
+    }
+
+    .dd-phase-header,
+    .dd-subphase-header {
+      position: absolute;
+      width: 240px;
+      margin-left: -120px;
+      text-align: center;
+      font-weight: 200;
+      font-size: 18px;
+      line-height: 32px;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+
+    .dd-phase-header { top: 161.5px; }
+    .dd-subphase-header { top: 229.5px; }
+
+    .dd-left-input {
+      position: absolute;
+      left: 96px;
+      top: 501.5px;
+      width: 146px;
+      text-align: center;
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+
+    .dd-left-input .arrow { display: block; margin: 4px 0; }
+
+    .dd-right-output {
+      position: absolute;
+      left: 1664px;
+      top: 492px;
+      width: 210px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+
+    .dd-core-label,
+    .dd-wing-label {
+      position: absolute;
+      width: 110px;
+      margin-left: -55px;
+      margin-top: -13px;
+      text-align: center;
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+
+    .dd-core-label { font-weight: 600; }
+    .dd-wing-label { font-weight: 200; }
+
+    .dd-slice-label {
+      position: absolute;
+      width: 20px;
+      margin-left: -10px;
+      top: 544.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 200;
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      transform: translateY(calc(-50% + 6px));
+    }
+
+    .dd-slice-label.is-visible { transform: translateY(-50%); }
+
+    .dd-slice-label-hmw {
+      position: absolute;
+      top: 544.5px;
+      width: 64px;
+      margin-left: -32px;
+      text-align: center;
+      font-weight: 200;
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      transform: translateY(calc(-50% + 6px)) rotate(-89.5deg);
+    }
+
+    .dd-slice-label-hmw.is-visible { transform: translateY(-50%) rotate(-89.5deg); }
+
+    .dd-edge-label {
+      position: absolute;
+      width: 80px;
+      margin-left: -40px;
+      margin-top: -13px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.45s var(--ease-calm), transform 0.45s var(--ease-calm);
+    }
+
+    .dd-edge-label--d1 { font-weight: 200; font-size: 18px; line-height: 26px; color: #ffffff; }
+    .dd-edge-label--d2 { font-weight: 700; font-size: 16.8px; line-height: 24px; color: #888888; }
+    .dd-edge-label--diverge { transform: rotate(-45deg) translateY(6px); }
+    .dd-edge-label--diverge.is-visible { opacity: 1; transform: rotate(-45deg) translateY(0); }
+    .dd-edge-label--converge { transform: rotate(45deg) translateY(6px); }
+    .dd-edge-label--converge.is-visible { opacity: 1; transform: rotate(45deg) translateY(0); }
+
+    .dd-bullet-col {
+      position: absolute;
+      top: 908px;
+      width: 334px;
+      padding-left: 16px;
+      padding-right: 8px;
+    }
+
+    .dd-bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-weight: 200;
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+
+    .dd-bullet-list li {
+      position: relative;
+      padding-left: 16px;
+      white-space: nowrap;
+    }
+
+    .dd-bullet-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    .dd-col-ellipsis {
+      position: absolute;
+      top: 1018px;
+      width: 120px;
+      margin-left: -60px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 18px;
+      line-height: 26px;
+      color: #ffffff;
+    }
+
+    .dd-col-ellipsis--heavy { font-weight: 900; }
+
+    /* =========================================================
+       Full-Screen Horizontal Scroll: G button 闭环 (amaterasu.ai inspired)
+    ========================================================= */
+    .loop-section {
+      position: relative;
+      width: 100%;
+      height: 280vh;
+      min-height: 1900px;
+      background-color: transparent;
+    }
+
+    .loop-sticky {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      min-height: 680px;
+      overflow: hidden;
+      background-color: transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .loop-top-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 6;
+    }
+
+    .loop-top-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .loop-scenes {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .loop-orb,
+    .loop-arrow {
+      opacity: 0;
+      transform: translateY(22px) scale(0.78);
+      transition:
+        opacity 0.68s var(--ease-calm) calc(var(--slot-i, 0) * 105ms),
+        transform 0.72s var(--ease-calm) calc(var(--slot-i, 0) * 105ms);
+    }
+
+    .loop-section.is-entered .loop-orb,
+    .loop-section.is-entered .loop-arrow {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .loop-statement strong .dd-char.is-settled,
+    .method-title-accent .dd-char.is-settled {
+      color: var(--accent);
+    }
+
+    .loop-scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.8s var(--ease-calm);
+      mask-image: linear-gradient(90deg, transparent 0%, #000000 14%, #000000 86%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000000 14%, #000000 86%, transparent 100%);
+    }
+
+    .loop-scene.is-active {
+      opacity: 1;
+    }
+
+    .loop-track {
+      position: relative;
+      width: 100vw;
+      height: clamp(200px, 21vw, 310px);
+      transform: translateY(-7vh);
+    }
+
+    .loop-slot {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      will-change: transform;
+    }
+
+    .loop-orb {
+      width: clamp(190px, 17.4vw, 268px);
+      height: clamp(190px, 17.4vw, 268px);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .loop-orb--dead {
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .loop-orb--accent {
+      border-color: rgba(227, 255, 52, 0.72);
+      background: rgba(227, 255, 52, 0.035);
+    }
+
+    .loop-orb--solid {
+      border-color: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .loop-orb-title {
+      font-size: clamp(14px, 1.15vw, 18px);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+
+    .loop-orb--dead .loop-orb-title {
+      color: rgba(255, 255, 255, 0.52);
+    }
+
+    .loop-orb--accent .loop-orb-title {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .loop-orb-sub {
+      font-size: 12px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.46);
+      line-height: 1.5;
+      max-width: 168px;
+    }
+
+    .loop-orb--accent .loop-orb-sub {
+      color: rgba(227, 255, 52, 0.76);
+    }
+
+    .loop-arrow {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.34);
+    }
+
+    .loop-arrow--lime {
+      color: rgba(227, 255, 52, 0.78);
+    }
+
+    .loop-hud {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      margin-top: auto;
+      padding: 0 clamp(28px, 4.5vw, 72px) clamp(40px, 6vh, 68px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      opacity: 0;
+      transform: translateY(24px);
+      transition:
+        opacity 0.8s var(--ease-calm) 0.18s,
+        transform 0.8s var(--ease-calm) 0.18s;
+    }
+
+    .loop-section.is-entered .loop-hud {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .loop-copy-wrap {
+      position: relative;
+      width: min(100%, 780px);
+      min-height: 156px;
+    }
+
+    .loop-copy-panel {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(8px);
+      pointer-events: none;
+      transition:
+        opacity 0.75s var(--ease-calm),
+        transform 0.75s var(--ease-calm),
+        filter 0.75s var(--ease-calm);
+    }
+
+    .loop-copy-panel.is-active {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+      pointer-events: auto;
+    }
+
+    .loop-phase-tag {
+      display: inline-block;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .loop-phase-tag--after {
+      color: var(--accent);
+    }
+
+    .loop-statement {
+      font-size: clamp(20px, 2.1vw, 31px);
+      font-weight: 200;
+      line-height: 1.48;
+      letter-spacing: 0.01em;
+      color: rgba(255, 255, 255, 0.92);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-wrap: balance;
+    }
+
+    .loop-statement strong {
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    /* =========================================================
+       Askane "Une méthodo" Style — 改版方向定义 (4 Stacked Cards)
+    ========================================================= */
+    .method-section {
+      position: relative;
+      width: 100%;
+      background-color: transparent;
+      padding: clamp(104px, 12vh, 148px) 0 clamp(36px, 4.5vh, 56px);
+    }
+
+    .method-container {
+      width: min(1240px, 88vw);
+      margin: 0 auto;
+    }
+
+    .method-layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.45fr) minmax(0, 0.55fr);
+      gap: clamp(40px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .method-head {
+      position: sticky;
+      top: 132px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .method-title {
+      font-family: var(--font-sans);
+      font-size: clamp(38px, 4.4vw, 62px);
+      font-weight: 300;
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .method-title-accent {
+      color: var(--accent);
+      font-weight: 300;
+    }
+
+    .method-lead {
+      max-width: 420px;
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--text-secondary);
+    }
+
+    .method-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .method-card {
+      position: relative;
+      border-radius: 0;
+      background: linear-gradient(155deg, rgba(18, 18, 22, 0.94) 0%, rgba(11, 11, 14, 0.98) 100%);
+      border: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      isolation: isolate;
+      transition: transform 0.35s var(--ease-calm), box-shadow 0.45s var(--ease-calm);
+    }
+
+    .method-card.is-hot {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 60px -34px rgba(227, 255, 52, 0.24);
+    }
+
+    /* Crisp 90-degree architectural corner ticks matching #targets */
+    .method-card::before,
+    .method-card::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .method-card::before {
+      top: 0;
+      left: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+      border-left: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .method-card::after {
+      bottom: 0;
+      right: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+      border-right: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .method-card-inner {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 296px;
+      gap: 0;
+      padding: 0;
+      min-height: 224px;
+      align-items: stretch;
+    }
+
+    .method-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      padding: 32px;
+    }
+
+    .method-num {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 46px;
+      line-height: 0.92;
+      color: rgba(243, 241, 238, 0.16);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      user-select: none;
+    }
+
+    .method-name {
+      font-size: clamp(18px, 1.45vw, 21px);
+      font-weight: 400;
+      line-height: 1.35;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .method-desc {
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.68;
+      color: var(--text-secondary);
+    }
+
+    .method-visual {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 204px;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 16px 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .method-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Methodo SVG Micro-Animations */
+    .m-cursor-blink {
+      animation: mBlink 1.1s steps(2, start) infinite;
+    }
+
+    .m-pop-card {
+      animation: mPopCard 4.2s var(--ease-calm) infinite;
+    }
+
+    .m-screen-glide {
+      animation: mScreenGlide 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .m-dot-1 {
+      animation: mDot1 4.8s infinite;
+    }
+
+    .m-dot-2 {
+      animation: mDot2 4.8s infinite;
+    }
+
+    .m-chip-active {
+      animation: mChipActive 4.6s infinite;
+    }
+
+    .m-grid-hit {
+      animation: mGridHit 4.6s infinite;
+    }
+
+    .m-grid-dim {
+      animation: mGridDim 4.6s infinite;
+    }
+
+    .m-loop-dash {
+      stroke-dasharray: 5 5;
+      animation: mDashFlow 1.8s linear infinite;
+    }
+
+    .m-gbtn-pulse {
+      transform-origin: 96px 94px;
+      animation: mPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes mBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @keyframes mPopCard {
+      0%, 18% { opacity: 0.25; transform: translateY(8px); }
+      34%, 82% { opacity: 1; transform: translateY(0); }
+      94%, 100% { opacity: 0.25; transform: translateY(6px); }
+    }
+
+    @keyframes mScreenGlide {
+      0%, 38% { transform: translateY(0); }
+      50%, 88% { transform: translateY(-62px); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes mDot1 {
+      0%, 42% { fill: #E3FF34; }
+      50%, 92% { fill: rgba(255, 255, 255, 0.22); }
+      100% { fill: #E3FF34; }
+    }
+
+    @keyframes mDot2 {
+      0%, 42% { fill: rgba(255, 255, 255, 0.22); }
+      50%, 92% { fill: #E3FF34; }
+      100% { fill: rgba(255, 255, 255, 0.22); }
+    }
+
+    @keyframes mChipActive {
+      0%, 16% { fill: rgba(255, 255, 255, 0.06); stroke: rgba(255, 255, 255, 0.14); }
+      28%, 82% { fill: rgba(227, 255, 52, 0.18); stroke: #E3FF34; }
+      94%, 100% { fill: rgba(255, 255, 255, 0.06); stroke: rgba(255, 255, 255, 0.14); }
+    }
+
+    @keyframes mGridHit {
+      0%, 20% { stroke: rgba(255, 255, 255, 0.12); fill: rgba(255, 255, 255, 0.04); }
+      34%, 82% { stroke: rgba(227, 255, 52, 0.65); fill: rgba(227, 255, 52, 0.09); }
+      94%, 100% { stroke: rgba(255, 255, 255, 0.12); fill: rgba(255, 255, 255, 0.04); }
+    }
+
+    @keyframes mGridDim {
+      0%, 20% { opacity: 1; }
+      34%, 82% { opacity: 0.26; }
+      94%, 100% { opacity: 1; }
+    }
+
+    @keyframes mDashFlow {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes mPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    @media (max-width: 1060px) {
+      .method-layout {
+        grid-template-columns: 1fr;
+        gap: 44px;
+      }
+      .method-head {
+        position: relative;
+        top: auto;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .method-card-inner {
+        grid-template-columns: 1fr;
+      }
+      .method-content {
+        padding: 24px;
+      }
+      .method-visual {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    /* =========================================================
+       Continuous Live-Phone Walkthrough (Exact Same 3D iPhone GLB & hole-stage Layout)
+    ========================================================= */
+    .hole-section--product {
+      height: 1500vh;
+      min-height: 10800px;
+    }
+
+    /* =========================================================
+       VIP Morph Stage (inside #product-walkthrough .hole-sticky)
+       Seamless blackout + R10 card FLIP morph -> 4-tier gallery
+    ========================================================= */
+    .vip-morph-stage {
+      position: absolute;
+      inset: 52px 0 0 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(24px, 4vh, 48px) clamp(20px, 5vw, 72px);
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .vip-morph-stage.is-interactive {
+      pointer-events: auto;
+    }
+
+    .vip-morph-stage .gal-inner {
+      width: min(100%, var(--gallery-max));
+    }
+
+    .vip-morph-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto clamp(32px, 5vh, 56px);
+      opacity: 0;
+      transform: translateY(22px);
+      will-change: opacity, transform;
+    }
+
+    .vip-morph-head .gal-h2 {
+      font-size: clamp(28px, 3.6vw, 44px);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .vip-morph-head .gal-thesis {
+      margin: 0 auto;
+    }
+
+    .vip-morph-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(18px, 2.4vw, 32px);
+      align-items: end;
+    }
+
+    .vip-morph-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      will-change: transform, opacity;
+    }
+
+    .vip-morph-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    .vip-morph-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      cursor: zoom-in;
+      transition: transform 0.35s var(--ease-calm);
+    }
+
+    .vip-morph-stage.is-interactive .vip-morph-card img:hover {
+      transform: translateY(-4px);
+    }
+
+    .vip-morph-label {
+      font-size: 13px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+
+    .vip-morph-label strong {
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    @media (max-width: 900px) {
+      .vip-morph-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    .live-walk-anchor {
+      position: absolute;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .product-stage-layer {
+      position: absolute;
+      top: 52px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #productHoleCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.8s var(--ease-calm);
+    }
+
+    #productHoleCanvas.is-ready {
+      opacity: 1;
+    }
+
+    .product-live-overlay {
+      position: absolute;
+      z-index: 4;
+      overflow: hidden;
+      background: #0c0c0c;
+      box-shadow: 0 0 0 1px #050507;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease-calm);
+    }
+
+    .product-live-overlay.is-live {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .hole-section--product .hole-stage {
+      pointer-events: none;
+    }
+
+    .hole-section--product .hole-col {
+      pointer-events: auto;
+    }
+
+    .hole-phone-spacer {
+      width: 100%;
+      height: min(calc(82vh - 48px), 680px);
+      pointer-events: none;
+    }
+
+    .product-live-iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 375px;
+      height: 812px;
+      border: 0;
+      display: block;
+      background: #0c0c0c;
+      transform-origin: top left;
+    }
+
+    .vip-room {
+      padding-top: clamp(92px, 11vh, 136px);
+      padding-bottom: clamp(48px, 6vh, 80px);
+    }
+
+    .vip-room > .gal-inner {
+      width: min(100%, 1300px);
+      padding: 0 clamp(44px, 5vw, 72px);
+    }
+
+    /* =========================================================
+       Interactive Before / After Split Comparator
+    ========================================================= */
+    .compare-room {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(290px, 410px) 1fr;
+      gap: clamp(40px, 6vw, 96px);
+      align-items: center;
+    }
+
+    .compare-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .compare-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--hairline);
+    }
+
+    .ba-frame {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 604 / 1304;
+      border-radius: 36px;
+      overflow: hidden;
+      background: #0c0c0f;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.85);
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .ba-frame--tall {
+      aspect-ratio: 600 / 1380;
+    }
+
+    .ba-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      pointer-events: none;
+    }
+
+    .ba-before-layer {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 50% 0 0);
+      will-change: clip-path;
+      pointer-events: none;
+    }
+
+    .ba-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1.5px;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.85);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .ba-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(10, 10, 12, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .ba-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 6;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .ba-ends {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .ba-ends span.is-after {
+      color: var(--accent);
+    }
+
+    .editorial-col {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .dual-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .dual-col h3 {
+      font-size: 16px;
+      font-weight: 400;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .dual-col p {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--text-secondary);
+    }
+
+    .editorial-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editorial-item {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .editorial-item:first-child {
+      padding-top: 0;
+    }
+
+    .editorial-item strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 400;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: 0.015em;
+    }
+
+    .editorial-item p {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--text-secondary);
+    }
+
+    .change-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 28px;
+      list-style: none;
+    }
+
+    .change-list li {
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .change-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.85;
+    }
+
+    /* Sub-exhibit: Hero Push Cards & Capsule Interaction */
+    .sub-exhibit {
+      width: 100%;
+      margin-top: clamp(88px, 11vh, 140px);
+      padding-top: clamp(56px, 7vh, 84px);
+      border-top: 1px solid var(--hairline);
+    }
+
+    .sub-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px 40px;
+      margin-bottom: 40px;
+    }
+
+    .sub-head p {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.78;
+      color: var(--text-secondary);
+      max-width: 520px;
+    }
+
+    .hero-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(24px, 3vw, 44px);
+    }
+
+    .hero-card-fig {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-card-plate {
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--bg-plate);
+      border: 1px solid var(--hairline);
+    }
+
+    .hero-card-plate img {
+      width: 100%;
+      aspect-ratio: 588 / 439;
+      object-fit: cover;
+      cursor: zoom-in;
+      transition: transform 0.7s var(--ease-calm);
+    }
+
+    .hero-card-plate img:hover {
+      transform: scale(1.025);
+    }
+
+    .gal-wall-label {
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.75;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+    }
+
+    .gal-wall-label strong {
+      display: block;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.94);
+      margin-bottom: 4px;
+    }
+
+    .gal-wall-label--center {
+      text-align: center;
+    }
+
+    /* Interactive Liquid-Glass Quick-Play Capsule */
+    .capsule-panel {
+      margin-top: clamp(56px, 7vh, 84px);
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: clamp(32px, 5vw, 72px);
+      align-items: center;
+      padding: clamp(28px, 4vw, 48px);
+      border-radius: 24px;
+      background: radial-gradient(70% 100% at 75% 50%, rgba(227, 255, 52, 0.05) 0%, #0a0a0d 64%);
+      border: 1px solid var(--hairline);
+    }
+
+    .capsule-info {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .capsule-info p {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--text-secondary);
+    }
+
+    .capsule-sim {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 210px;
+      padding: 28px 18px 20px;
+      border-radius: 20px;
+      background: #070709;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .capsule-popover {
+      position: absolute;
+      bottom: 132px;
+      display: flex;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(24, 24, 30, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(8px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease-calm), transform 0.35s var(--ease-calm);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .capsule-popover button {
+      padding: 5px 10px;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+    }
+
+    .capsule-popover button:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .capsule-popover .is-danger {
+      color: #ff7b7b;
+    }
+
+    .quick-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: opacity 0.45s var(--ease-calm), transform 0.45s var(--ease-calm), width 0.45s var(--ease-calm);
+      margin-bottom: 14px;
+    }
+
+    .quick-cap-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 400;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .quick-cap-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: #0b0b0e;
+    }
+
+    .quick-cap-sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .mock-dock-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mock-dock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      padding: 11px 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .mock-dock-pill span.active {
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .mock-ai-orb {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: conic-gradient(from 190deg, #9886ff, #65c6ff, #e3ff34, #a578ff, #9886ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(132, 112, 255, 0.45);
+      color: #0b0b0e;
+    }
+
+    .capsule-sim[data-state="scrolled"] .quick-capsule {
+      opacity: 0;
+      transform: translateY(18px) scale(0.86);
+      pointer-events: none;
+    }
+
+    .capsule-sim[data-state="longpress"] .capsule-popover {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .capsule-sim[data-state="longpress"] .quick-cap-chip:first-child {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+
+    /* Full Home Scroll Diptych */
+    .scroll-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 360px));
+      justify-content: center;
+      gap: clamp(28px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .phone-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .phone-frame {
+      width: 100%;
+      border-radius: 30px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0b0b0e;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78);
+    }
+
+    .phone-frame img {
+      width: 100%;
+      cursor: zoom-in;
+      transition: transform 0.75s var(--ease-calm);
+    }
+
+    .phone-frame img:hover {
+      transform: scale(1.015);
+    }
+
+    .phone-frame--scroll {
+      max-height: 640px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    }
+
+    .phone-frame--scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .phone-frame--scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    /* =========================================================
+       Room 5: AI Empowerment
+    ========================================================= */
+    .ai-matrix {
+      width: 100%;
+      margin-bottom: clamp(56px, 7vh, 88px);
+      border-collapse: collapse;
+    }
+
+    .ai-matrix th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+      padding: 0 16px 14px 0;
+      border-bottom: 1px solid var(--hairline-strong);
+    }
+
+    .ai-matrix td {
+      padding: 18px 20px 18px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.72;
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+
+    .ai-matrix td:first-child {
+      color: #ffffff;
+      font-weight: 400;
+      white-space: nowrap;
+      width: 132px;
+    }
+
+    .ai-matrix td:nth-child(2) {
+      color: rgba(255, 255, 255, 0.85);
+      white-space: nowrap;
+      width: 108px;
+    }
+
+    .ai-matrix .mode-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .mode-dot--ai { background: #a896ff; box-shadow: 0 0 10px rgba(168, 150, 255, 0.8); }
+    .mode-dot--user { background: var(--accent); box-shadow: 0 0 10px rgba(227, 255, 52, 0.55); }
+
+    .ai-exhibit-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: clamp(36px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .ai-platform-block {
+      display: grid;
+      grid-template-columns: minmax(220px, 290px) 1fr;
+      gap: clamp(24px, 3vw, 40px);
+      align-items: center;
+    }
+
+    .ai-push-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .ai-push-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-glass-card {
+      position: relative;
+      padding: 22px 24px;
+      border-radius: 20px;
+      background:
+        radial-gradient(120% 100% at 15% 0%, var(--ai-glow-a) 0%, rgba(16, 16, 26, 0.88) 54%),
+        radial-gradient(90% 80% at 90% 100%, var(--ai-glow-b) 0%, rgba(12, 12, 18, 0.92) 70%);
+      border: 1px solid rgba(168, 150, 255, 0.28);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+      min-height: 146px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      transition: border-color 0.35s ease;
+    }
+
+    .ai-glass-trigger {
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .ai-glass-body {
+      font-size: 14.5px;
+      font-weight: 300;
+      line-height: 1.8;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .ai-glass-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .ai-glass-chip {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .ai-ingame-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .ai-ingame-col .phone-frame {
+      max-width: 310px;
+    }
+
+    /* =========================================================
+       Room 6: Game Library 3-Phone Triptych
+    ========================================================= */
+    .library-triptych {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 320px));
+      justify-content: center;
+      gap: clamp(28px, 4vw, 56px);
+      align-items: start;
+    }
+
+    .phone-frame--hero {
+      border-color: rgba(227, 255, 52, 0.42);
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(227, 255, 52, 0.08);
+    }
+
+    .lib-notes {
+      width: 100%;
+      margin-top: clamp(56px, 7vh, 84px);
+      padding-top: 40px;
+      border-top: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(32px, 5vw, 72px);
+    }
+
+    .lib-note-list {
+      margin-top: 16px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lib-note-list li {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .lib-note-list li::before {
+      content: '–';
+      position: absolute;
+      left: 0;
+      color: var(--text-tertiary);
+    }
+
+    .lib-note-list--lime li::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      top: 10px;
+    }
+
+    /* =========================================================
+       Room 7: Ecosystem, VIP Badges & Grand Finale Mosaic
+    ========================================================= */
+    .vip-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(20px, 2.6vw, 36px);
+      align-items: end;
+    }
+
+    .vip-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .vip-card-stage {
+      width: 100%;
+      aspect-ratio: 560 / 330;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px;
+    }
+
+    .vip-card-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.72));
+      transition: transform 0.6s var(--ease-calm);
+      cursor: zoom-in;
+    }
+
+    .vip-card-stage img:hover {
+      transform: translateY(-6px) scale(1.03);
+    }
+
+    .vip-label {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .vip-label strong {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 14px;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+      margin-bottom: 2px;
+    }
+
+    .extra-screens-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 340px));
+      justify-content: center;
+      gap: clamp(32px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .finale-ending {
+      position: relative;
+      width: 100%;
+      padding: 0 !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #000000;
+    }
+
+    .finale-hero-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: clamp(440px, 68vh, 780px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #060607;
+    }
+
+    .finale-mosaic {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin-top: 0;
+      background: #060607;
+      overflow: hidden;
+    }
+
+    .finale-mosaic img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.48;
+      display: block;
+      transform: scale(1.1);
+      transition:
+        transform 1.8s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 1.4s var(--ease-calm);
+      will-change: transform, opacity;
+    }
+
+    .finale-ending.is-inview .finale-mosaic img {
+      transform: scale(1.02);
+      opacity: 0.56;
+      animation: finaleMosaicDrift 22s ease-in-out 1.8s infinite alternate;
+    }
+
+    @keyframes finaleMosaicDrift {
+      0% { transform: scale(1.02) translate3d(0, 0, 0); }
+      100% { transform: scale(1.07) translate3d(0, -1.6%, 0); }
+    }
+
+    .finale-mosaic::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 50%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.42) 56%, rgba(0, 0, 0, 0.92) 100%),
+        linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0.25) 20%, rgba(0, 0, 0, 0.28) 76%, #000000 100%);
+      pointer-events: none;
+    }
+
+    .finale-overlay {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 960px);
+      padding: 0 clamp(24px, 5vw, 56px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .finale-rule {
+      width: 1px;
+      height: 56px;
+      background: linear-gradient(180deg, rgba(227, 255, 52, 0) 0%, var(--accent) 55%, rgba(227, 255, 52, 0.2) 100%);
+      margin-bottom: clamp(28px, 4vh, 42px);
+      transform-origin: top center;
+      transform: scaleY(0);
+      opacity: 0;
+      transition:
+        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.6s ease;
+    }
+
+    .finale-ending.is-inview .finale-rule {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+
+    .finale-statement {
+      font-size: clamp(24px, 3.2vw, 42px);
+      font-weight: 300;
+      line-height: 1.52;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin: 0;
+      text-shadow: 0 8px 36px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      transform: translateY(20px);
+      transition:
+        opacity 0.95s var(--ease-calm) 0.16s,
+        transform 0.95s var(--ease-calm) 0.16s;
+    }
+
+    .finale-ending.is-inview .finale-statement {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .finale-footer {
+      position: relative;
+      z-index: 3;
+      width: min(100%, var(--gallery-max));
+      margin: 0 auto;
+      padding: 18px clamp(24px, 5vw, 56px) clamp(36px, 5vh, 56px);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      color: var(--ink-muted);
+      opacity: 0;
+      transform: translateY(12px);
+      transition:
+        opacity 0.9s var(--ease-calm) 0.32s,
+        transform 0.9s var(--ease-calm) 0.32s;
+    }
+
+    .finale-next-works {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+      margin-top: clamp(36px, 5vh, 52px);
+    }
+
+    .finale-work-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      background: rgba(12, 12, 14, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--ink);
+      text-decoration: none;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s var(--ease-calm);
+    }
+
+    .finale-work-link:hover {
+      border-color: rgba(227, 255, 52, 0.65);
+      background: rgba(18, 19, 16, 0.86);
+      transform: translateY(-2px);
+    }
+
+    .finale-work-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+    }
+
+    .finale-work-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .finale-work-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .finale-work-arrow {
+      font-size: 16px;
+      color: var(--accent);
+      flex-shrink: 0;
+      transition: transform 0.25s var(--ease-calm);
+    }
+
+    .finale-work-link:hover .finale-work-arrow {
+      transform: translateX(4px);
+    }
+
+    .finale-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .finale-ending.is-inview .finale-footer {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .finale-next-works {
+        grid-template-columns: 1fr;
+      }
+      .finale-footer-bar {
+        flex-direction: column;
+        gap: 12px;
+      }
+    }
+
+    /* =========================================================
+       Closing Wall & Footer
+    ========================================================= */
+    .gal-closing {
+      padding-top: clamp(96px, 13vh, 152px);
+      padding-bottom: 92px;
+      text-align: center;
+    }
+
+    .gal-closing-rule {
+      width: 1px;
+      height: 68px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.28) 100%);
+      margin-bottom: 48px;
+    }
+
+    .gal-closing-text {
+      max-width: 660px;
+      font-size: clamp(20px, 2.1vw, 28px);
+      font-weight: 200;
+      line-height: 1.7;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .gal-footer {
+      width: min(100%, var(--gallery-max));
+      margin: 108px auto 0;
+      padding-top: 28px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      color: var(--text-tertiary);
+    }
+
+    .gal-top-btn {
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.56);
+      transition: color 0.3s ease;
+    }
+
+    .gal-top-btn:hover {
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       Quiet Fullscreen Lightbox
+    ========================================================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(24px, 4vw, 56px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s var(--ease-calm);
+      cursor: zoom-out;
+    }
+
+    .lightbox.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 16px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 22px;
+      right: 26px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: background-color 0.2s ease;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* =========================================================
+       Responsive
+    ========================================================= */
+    @media (max-width: 1080px) {
+      .compare-room,
+      .ai-exhibit-grid,
+      .capsule-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .compare-stage {
+        order: -1;
+      }
+
+      .ai-platform-block {
+        grid-template-columns: 240px 1fr;
+      }
+
+      .vip-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .targets-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .target-card {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .target-card:last-child {
+        border-bottom: none;
+      }
+
+      .hole-stage {
+        grid-template-columns: minmax(220px, 310px) 1fr;
+        grid-template-rows: auto auto;
+        align-content: center;
+        row-gap: 18px;
+      }
+
+      .hole-phone-stage,
+      .hole-phone-spacer {
+        grid-row: 1 / 3;
+        grid-column: 1;
+        height: min(68vh, 560px);
+      }
+
+      .hole-col--left {
+        grid-row: 1;
+        grid-column: 2;
+        height: 175px;
+      }
+
+      .hole-col--right {
+        grid-row: 2;
+        grid-column: 2;
+        height: 240px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .manifesto-line {
+        white-space: normal;
+      }
+
+      .hero-cards-grid,
+      .library-triptych,
+      .scroll-strip-grid,
+      .extra-screens-grid,
+      .lib-notes,
+      .ai-platform-block,
+      .change-list,
+      .dual-matrix {
+        grid-template-columns: 1fr;
+      }
+
+      .ai-platform-block {
+        justify-items: center;
+      }
+
+      .loop-hud {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .loop-copy-wrap {
+        min-height: 150px;
+      }
+
+      .gal-nav-links {
+        position: static;
+        transform: none;
+        gap: 14px;
+      }
+
+      .hero-duo-wrap {
+        width: 100vw;
+        height: clamp(420px, 72vh, 640px);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .gal-nav {
+        height: 52px;
+      }
+
+      .gal-nav-links {
+        display: none;
+      }
+
+      .hole-stage {
+        grid-template-columns: 1fr;
+        padding: 0 24px 0 46px;
+      }
+
+      .hole-phone-stage,
+      .hole-phone-spacer {
+        grid-row: 1;
+        grid-column: 1;
+        height: 36vh;
+      }
+
+      .hole-col--left {
+        grid-row: 2;
+        grid-column: 1;
+        height: 130px;
+      }
+
+      .hole-col--right {
+        grid-row: 3;
+        grid-column: 1;
+        height: 190px;
+      }
+
+      .vip-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .gal-footer {
+        flex-direction: column;
+        gap: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal,
+      .manifesto-line,
+      .gal-h1 .hero-word,
+      .gal-subtitle,
+      .hole-col,
+      .dd-reveal,
+      .dd-edge-label,
+      .diamond-fill {
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+      .gal-h1 .hero-word,
+      .gal-subtitle,
+      .anim-search-type,
+      .anim-search-result,
+      .anim-feed-track,
+      .anim-rail-step,
+      .anim-chip--rpg,
+      .anim-fcard--hit,
+      .anim-fcard--dim {
+        animation: none !important;
+      }
+      .anim-search-type { width: 7.4em !important; border-right: none !important; }
+      .dd-slice-label { transform: translateY(-50%) !important; }
+      .dd-slice-label-hmw { transform: translateY(-50%) rotate(-89.5deg) !important; }
+      .dd-edge-label--diverge { transform: rotate(-45deg) !important; }
+      .dd-edge-label--converge { transform: rotate(45deg) !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgDotField" aria-hidden="true"></canvas>
+  <!-- Whisper-Quiet Gallery Navigation -->
+  <header class="gal-nav" aria-label="页面导航">
+    <a class="gal-nav-back" href="./index.html#work-g123" style="letter-spacing:0.06em;font-weight:500;color:var(--ink);">
+      <span>G123 GAMES</span>
+    </a>
+
+    <nav class="gal-nav-links" aria-label="章节导航">
+      <a class="gal-nav-link is-active" href="#background" data-nav="background">背景</a>
+      <a class="gal-nav-link" href="#research" data-nav="research">研究</a>
+      <a class="gal-nav-link" href="#home-redesign" data-nav="home-redesign">首页</a>
+      <a class="gal-nav-link" href="#ai-redesign" data-nav="ai-redesign">AI</a>
+      <a class="gal-nav-link" href="#library-redesign" data-nav="library-redesign">游戏库</a>
+      <a class="gal-nav-link" href="#ecosystem" data-nav="ecosystem">生态</a>
+    </nav>
+
+    <div class="gal-works-wrap" id="galWorksWrap">
+      <button
+        class="gal-works-btn"
+        id="galWorksBtn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="galWorksMenu"
+        aria-label="切换作品集"
+      >
+        <span class="gal-works-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </span>
+      </button>
+
+      <div class="gal-works-menu" id="galWorksMenu" role="menu" aria-label="全部作品列表">
+        <a class="gal-works-item" href="./d-system.html" role="menuitem">
+          <span class="gal-works-item-info">
+            <span class="gal-works-item-title">D System (Doraemon)</span>
+            <span class="gal-works-item-sub">AI-Native MCP Client · 任务工作流重构</span>
+          </span>
+          <span class="gal-works-item-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="gal-works-item" href="./DEV/index.html" role="menuitem">
+          <span class="gal-works-item-info">
+            <span class="gal-works-item-title">G123 Developer Portal</span>
+            <span class="gal-works-item-sub">面向中国开发者的全球 H5 出海平台</span>
+          </span>
+          <span class="gal-works-item-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="gal-works-item is-current" href="#opening" role="menuitem" aria-current="page">
+          <span class="gal-works-item-info">
+            <span class="gal-works-item-title">G123 Game Platform</span>
+            <span class="gal-works-item-sub">40 款到 400 款游戏平台体验重构</span>
+          </span>
+          <span class="gal-works-current-pill">当前</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =======================================================
+         Room 1 · 开篇展厅（hero bg.mp4 滚动驱动 4s 视频背景 + 3D 双机）
+    ======================================================= -->
+    <section class="gal-room gal-room--opening" id="opening">
+      <div class="hero-sticky">
+        <video
+          class="hero-bg-video"
+          id="heroBgVideo"
+          src="./hero%20bg.mp4"
+          muted
+          playsinline
+          preload="auto"
+          aria-hidden="true"
+        ></video>
+        <video
+          class="hero-bg-video hero-bg-video--intro"
+          id="heroBgIntroVideo"
+          src="./assets/g123/hero-bg-reverse.mp4"
+          muted
+          playsinline
+          autoplay
+          preload="auto"
+          aria-hidden="true"
+        ></video>
+        <div class="hero-bg-scrim" aria-hidden="true"></div>
+
+        <div class="gal-opening-head">
+          <h1 class="gal-h1" id="heroMorphTitle" aria-label="G123 GAME PLATFORM REDESIGN">
+            <span class="hero-line">G123 GAME PLATFORM</span>
+            <span class="hero-line">REDESIGN</span>
+          </h1>
+          <p class="gal-subtitle">从 40 款到 400 款游戏的平台体验重构</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         Room 2 · 吸顶大阻尼两行中文逐字双色点亮宣言
+    ======================================================= -->
+    <section class="gal-room--manifesto" id="background">
+      <div class="manifesto-sticky">
+        <p class="manifesto-line" id="manifestoLine" data-lines="40 款至 400 款的跃迁，|从「陈列展示」转向「精准触达」">
+          40 款至 400 款的跃迁，<br />从「陈列展示」转向「精准触达」
+        </p>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         hole.money 风格 · 3D 黑色 iPhone 旧版痛点三屏滚动拆解
+    ======================================================= -->
+    <section class="hole-section" id="pain-walkthrough" aria-label="旧版现状三屏痛点拆解">
+      <div class="hole-sticky">
+        <div class="hole-progress-bar" id="holeProgressBar" aria-hidden="true"></div>
+
+        <div class="hole-ticks" aria-label="痛点进度">
+          <button class="hole-tick is-active" type="button" data-hole-tick="0" aria-label="第 1 屏：寻找成本高" aria-current="step"></button>
+          <button class="hole-tick" type="button" data-hole-tick="1" aria-label="第 2 屏：板块重叠度高" aria-current="false"></button>
+          <button class="hole-tick" type="button" data-hole-tick="2" aria-label="第 3 屏：排行平台感弱" aria-current="false"></button>
+        </div>
+
+        <div class="hole-stage">
+          <div class="hole-col hole-col--left">
+            <div class="hole-step-block is-active" data-hole-step="0">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">寻找成本高</h2>
+              <p class="hole-dsc">移动端全站缺失搜索入口，玩家只能靠反复滚动与横滑在海量列表中翻找目标游戏。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">0</span>
+                <span class="hole-metric-label">全站全局搜索入口</span>
+              </div>
+            </div>
+            <div class="hole-step-block" data-hole-step="1">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">板块重叠度高</h2>
+              <p class="hole-dsc">推荐、活动与 IP 列表缺乏清晰主次，完整浏览首页需连续滑动 5–8 屏，视觉噪音偏高。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">5–8 屏</span>
+                <span class="hole-metric-label">旧版首页完整滚动深度</span>
+              </div>
+            </div>
+            <div class="hole-step-block" data-hole-step="2">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">排行平台感弱</h2>
+              <p class="hole-dsc">Top 15 榜单拆分横滑、首屏仅见前 3 名；缺少游戏内回流闭环，整体更像 IP 广告合集。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">3 / 15</span>
+                <span class="hole-metric-label">首屏仅露出榜单前 3 名</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hole-phone-stage" id="holePhoneStage" aria-label="旧版 G123 首页 3D 手机滚动演示">
+            <canvas id="legacyHoleCanvas"></canvas>
+          </div>
+
+          <div class="hole-col hole-col--right">
+            <div class="hole-step-block is-active" data-hole-step="0">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>全站无搜索框</h4>
+                </div>
+                <p>供给迈向 400 款后，没有检索入口会导致玩家发现成本呈指数级上升。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>双行互斥筛选</h4>
+                </div>
+                <p>游戏库类型 Tab 与 20 个 SEO 标签双行横滑且无排序，筛选心智割裂。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">缺失全局搜索</span>
+                <span class="hole-tag">双行横滑</span>
+                <span class="hole-tag">无排序</span>
+              </div>
+            </div>
+
+            <div class="hole-step-block" data-hole-step="1">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>视觉重心分散</h4>
+                </div>
+                <p>白底高密度多列卡片缺乏焦点锚点，新用户首屏难以建立明确行动引导。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>IP 标题被截断</h4>
+                </div>
+                <p>窄宽容器将动漫 IP 长标题截断为残缺简称，无法快速识别心仪作品。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">5–8 屏长滚</span>
+                <span class="hole-tag">标题截断</span>
+                <span class="hole-tag">白底噪点</span>
+              </div>
+            </div>
+
+            <div class="hole-step-block" data-hole-step="2">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>榜单价值被稀释</h4>
+                </div>
+                <p>15 名榜单拆分至 5 屏横滑，首屏仅露出 Top 3，难以承担口碑决策入口。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>缺少回流闭环</h4>
+                </div>
+                <p>玩家进入游戏后难以通过 G button 顺畅回到平台探索新游与领取福利。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">Top 15 拆分</span>
+                <span class="hole-tag">无闭环回流</span>
+                <span class="hole-tag">广告合集感</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         Room 3 · 双钻模型
+    ======================================================= -->
+    <section class="gal-room" id="research">
+      <div class="gal-room-head reveal" style="margin-bottom: clamp(28px, 4vh, 48px);">
+        <h2 class="gal-h2">双钻模型研究</h2>
+      </div>
+
+      <div class="gal-dd-wrap reveal">
+        <div class="dd-viewport" id="ddViewport">
+          <div class="dd-stage" id="ddStage" aria-label="双钻模型">
+
+            <svg class="dd-svg" viewBox="0 0 1920 1080" width="1920" height="1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <mask id="mask-grid-top" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="grid-h" x1="80.5" y1="202.5" x2="1840" y2="202.5" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+                <mask id="mask-grid-bottom" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="grid-h" x1="80.5" y1="887.5" x2="1840" y2="887.5" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+                <mask id="mask-grid-left" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="grid-v-outer" x1="266" y1="147.5" x2="266" y2="927.5" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+                <mask id="mask-grid-mid" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="grid-v-outer" x1="951.5" y1="147.5" x2="951.5" y2="927.5" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+                <mask id="mask-grid-right" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="grid-v-outer" x1="1639" y1="140.5" x2="1639" y2="921" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+
+                <mask id="mask-d1-center" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="d1-center" x1="608.5" y1="181" x2="608.5" y2="909" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+                <mask id="mask-d2-center" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="d2-center" x1="1294.5" y1="181" x2="1294.5" y2="909" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+
+                <mask id="mask-d1-s1" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="d1-s1" x1="695.4" y1="289.8" x2="695.4" y2="800.5" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+                <mask id="mask-d1-s2" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="d1-s2" x1="781.4" y1="374.2" x2="781.4" y2="714.9" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+                <mask id="mask-d1-s3" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="d1-s3" x1="867.4" y1="458.5" x2="867.4" y2="627.2" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+
+                <mask id="mask-d2-s1" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="d2-s1" x1="1378.5" y1="288.3" x2="1378.5" y2="799.0" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+                <mask id="mask-d2-s2" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="d2-s2" x1="1464.5" y1="372.6" x2="1464.5" y2="713.3" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+                <mask id="mask-d2-s3" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+                  <line class="draw-mask" data-step="d2-s3" x1="1550.5" y1="457.0" x2="1550.5" y2="625.7" stroke="#FFFFFF" stroke-width="6" />
+                </mask>
+              </defs>
+
+              <g stroke="#888888" stroke-width="1" stroke-dasharray="2.4 2.4" opacity="0.5">
+                <line x1="80.5" y1="202.5" x2="1840" y2="202.5" mask="url(#mask-grid-top)" />
+                <line x1="80.5" y1="887.5" x2="1840" y2="887.5" mask="url(#mask-grid-bottom)" />
+                <line x1="266" y1="147.5" x2="266" y2="927.5" mask="url(#mask-grid-left)" />
+                <line x1="951.5" y1="147.5" x2="951.5" y2="927.5" mask="url(#mask-grid-mid)" />
+                <line x1="1639" y1="140.5" x2="1639" y2="921" mask="url(#mask-grid-right)" />
+              </g>
+
+              <polygon class="diamond-fill" data-fill="d1" points="266,544.5 608.5,202 951,544.5 608.5,887" />
+              <polygon class="diamond-fill" data-fill="d2" points="952,545 1294.5,202.5 1637,545 1294.5,887.5" />
+
+              <line class="draw-solid" data-step="entry" x1="246" y1="544.5" x2="266" y2="544.5" stroke="#888888" stroke-width="1" />
+              <path class="draw-solid" data-step="d1-outer" d="M 266 544.5 L 608.5 202 L 951 544.5" stroke="#888888" stroke-width="1" />
+              <path class="draw-solid" data-step="d1-outer" d="M 266 544.5 L 608.5 887 L 951 544.5" stroke="#888888" stroke-width="1" />
+              <line x1="608.5" y1="181" x2="608.5" y2="909" stroke="#888888" stroke-width="1" stroke-dasharray="2.4 2.4" mask="url(#mask-d1-center)" />
+              <path class="draw-solid" data-step="d1-inner" d="M 266 544.5 L 437 373.5 L 608 544.5" stroke="#888888" stroke-width="1" />
+              <path class="draw-solid" data-step="d1-inner" d="M 266 544.5 L 437 715.5 L 608 544.5" stroke="#888888" stroke-width="1" />
+              <line class="draw-solid" data-step="d1-bisector" x1="437" y1="373.5" x2="437" y2="715.5" stroke="#888888" stroke-width="1" />
+              <g stroke="#888888" stroke-width="1" stroke-dasharray="2.4 2.4">
+                <line x1="695.4" y1="289.8" x2="695.4" y2="800.5" mask="url(#mask-d1-s1)" />
+                <line x1="781.4" y1="374.2" x2="781.4" y2="714.9" mask="url(#mask-d1-s2)" />
+                <line x1="867.4" y1="458.5" x2="867.4" y2="627.2" mask="url(#mask-d1-s3)" />
+              </g>
+
+              <path class="draw-solid" data-step="d2-outer" d="M 952 545 L 1294.5 202.5 L 1637 545" stroke="#888888" stroke-width="1" />
+              <path class="draw-solid" data-step="d2-outer" d="M 952 545 L 1294.5 887.5 L 1637 545" stroke="#888888" stroke-width="1" />
+              <line x1="1294.5" y1="181" x2="1294.5" y2="909" stroke="#888888" stroke-width="1" stroke-dasharray="2.4 2.4" mask="url(#mask-d2-center)" />
+              <path class="draw-solid" data-step="d2-inner" d="M 952 545.5 L 1122.75 374.8 L 1293.5 545.5" stroke="#888888" stroke-width="1" />
+              <path class="draw-solid" data-step="d2-inner" d="M 952 545.5 L 1122.75 716.3 L 1293.5 545.5" stroke="#888888" stroke-width="1" />
+              <line class="draw-solid" data-step="d2-bisector" x1="1122.75" y1="374.8" x2="1122.75" y2="716.3" stroke="#888888" stroke-width="1" />
+              <g stroke="#888888" stroke-width="1" stroke-dasharray="2.4 2.4">
+                <line x1="1378.5" y1="288.3" x2="1378.5" y2="799.0" mask="url(#mask-d2-s1)" />
+                <line x1="1464.5" y1="372.6" x2="1464.5" y2="713.3" mask="url(#mask-d2-s2)" />
+                <line x1="1550.5" y1="457.0" x2="1550.5" y2="625.7" mask="url(#mask-d2-s3)" />
+              </g>
+              <line class="draw-solid" data-step="exit" x1="1637" y1="545" x2="1657" y2="545" stroke="#888888" stroke-width="1" />
+            </svg>
+
+            <div class="dd-text-layer">
+              <div class="dd-left-input dd-reveal" data-text="input">
+                <div>少量IP游戏平台</div>
+                <span class="arrow">↓</span>
+                <div>400款游戏平台</div>
+              </div>
+
+              <div class="dd-phase-header dd-reveal" data-text="p1-head" style="left: 437.25px;">探索</div>
+              <div class="dd-subphase-header dd-reveal" data-text="p1-head" style="left: 437.25px;">研究</div>
+              <div class="dd-edge-label dd-edge-label--d1 dd-edge-label--diverge" data-text="p1-edge" style="left: 421px; top: 356px;">发散</div>
+              <div class="dd-core-label dd-reveal" data-text="p1-inner" style="left: 378px; top: 544.5px;">剖析问题</div>
+              <div class="dd-core-label dd-reveal" data-text="p1-inner" style="left: 496px; top: 544.5px;">选择方法</div>
+              <div class="dd-wing-label dd-reveal" data-text="p1-wing" style="left: 544px; top: 382px;">初步研究</div>
+              <div class="dd-wing-label dd-reveal" data-text="p1-wing" style="left: 544px; top: 707px;">二次研究</div>
+
+              <div class="dd-phase-header dd-reveal" data-text="p2-head" style="left: 780px;">定义</div>
+              <div class="dd-subphase-header dd-reveal" data-text="p2-head" style="left: 780px;">综合</div>
+              <div class="dd-edge-label dd-edge-label--d1 dd-edge-label--converge" data-text="p2-edge" style="left: 796px; top: 356px;">聚焦</div>
+              <div class="dd-slice-label dd-reveal" data-text="p2-s1" style="left: 652px;"><span>设</span><span>计</span><span>洞</span><span>察</span></div>
+              <div class="dd-slice-label dd-reveal" data-text="p2-s2" style="left: 738.4px;"><span>寻</span><span>找</span><span>主</span><span>题</span></div>
+              <div class="dd-slice-label dd-reveal" data-text="p2-s3" style="left: 824.4px;"><span>机</span><span>会</span><span>点</span></div>
+              <div class="dd-slice-label-hmw dd-reveal" data-text="p2-s4" style="left: 901px;">HMW</div>
+
+              <div class="dd-phase-header dd-reveal" data-text="p3-head" style="left: 1123px;">构思</div>
+              <div class="dd-subphase-header dd-reveal" data-text="p3-head" style="left: 1123px;">创意生成</div>
+              <div class="dd-edge-label dd-edge-label--d2 dd-edge-label--diverge" data-text="p3-edge" style="left: 1107px; top: 356px;">发散</div>
+              <div class="dd-core-label dd-reveal" data-text="p3-inner" style="left: 1064px; top: 545.5px;">创意生成</div>
+              <div class="dd-core-label dd-reveal" data-text="p3-inner" style="left: 1181px; top: 545.5px;">设计评估</div>
+              <div class="dd-wing-label dd-reveal" data-text="p3-wing" style="left: 1230px; top: 382px;">想法</div>
+              <div class="dd-wing-label dd-reveal" data-text="p3-wing" style="left: 1230px; top: 708px;">想法</div>
+
+              <div class="dd-phase-header dd-reveal" data-text="p4-head" style="left: 1465.75px;">交付</div>
+              <div class="dd-subphase-header dd-reveal" data-text="p4-head" style="left: 1465.75px;">实施</div>
+              <div class="dd-edge-label dd-edge-label--d2 dd-edge-label--converge" data-text="p4-edge" style="left: 1482px; top: 356px;">聚焦</div>
+              <div class="dd-slice-label dd-reveal" data-text="p4-s1" style="left: 1336.5px;"><span>原</span><span>型</span><span>分</span><span>析</span></div>
+              <div class="dd-slice-label dd-reveal" data-text="p4-s2" style="left: 1421.5px;"><span>测</span><span>试</span><span>分</span><span>析</span></div>
+              <div class="dd-slice-label dd-reveal" data-text="p4-s3" style="left: 1507.5px;"><span>迭</span><span>代</span><span>分</span><span>析</span></div>
+              <div class="dd-slice-label dd-reveal" data-text="p4-s4" style="left: 1584px;"><span>定</span><span>稿</span></div>
+
+              <div class="dd-right-output dd-reveal" data-text="output">
+                <div>5秒内可搜索游戏</div>
+                <div>核心信息3屏看完</div>
+                <div>10秒内触达游戏</div>
+              </div>
+
+              <div class="dd-bullet-col dd-reveal" data-text="p1-list" style="left: 266px;">
+                <ul class="dd-bullet-list">
+                  <li>全站无搜索框，寻找成本高</li>
+                  <li>游戏库筛选双行滑动，筛选效率低</li>
+                  <li>排行15 首屏只见 Top 3，价值被稀释</li>
+                </ul>
+              </div>
+              <div class="dd-col-ellipsis dd-reveal" data-text="p1-list" style="left: 437.25px;">· · ·</div>
+
+              <div class="dd-bullet-col dd-reveal" data-text="p2-list" style="left: 610px;">
+                <ul class="dd-bullet-list">
+                  <li>无法快速找到目标游戏</li>
+                  <li>板块重叠度高</li>
+                  <li>手机端像IP广告合集而非游戏平台</li>
+                </ul>
+              </div>
+              <div class="dd-col-ellipsis dd-reveal" data-text="p2-list" style="left: 780px;">· · ·</div>
+
+              <div class="dd-bullet-col dd-reveal" data-text="p3-list" style="left: 952px;">
+                <ul class="dd-bullet-list">
+                  <li>首页收敛精简排行榜、推荐、IP游戏</li>
+                  <li>优化游戏页布局与分类、增加搜索框</li>
+                  <li>增加AI Tab，站内交互问答</li>
+                </ul>
+              </div>
+              <div class="dd-col-ellipsis dd-reveal" data-text="p3-list" style="left: 1123px;">· · ·</div>
+
+              <div class="dd-bullet-col dd-reveal" data-text="p4-list" style="left: 1295px;">
+                <ul class="dd-bullet-list">
+                  <li>AI coding 原型 HTML</li>
+                  <li>拇指热区测试</li>
+                  <li>完整设计与组件规范</li>
+                </ul>
+              </div>
+              <div class="dd-col-ellipsis dd-col-ellipsis--heavy dd-reveal" data-text="p4-list" style="left: 1465.75px;">· · ·</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         大模块 · 三条体验边界（5秒 / 3屏 / 10秒 + 微动画）
+    ======================================================= -->
+    <section class="gal-room" id="targets">
+      <div class="gal-inner">
+        <div class="gal-room-head reveal">
+          <h2 class="gal-h2">体验目标</h2>
+        </div>
+
+        <div class="targets-grid reveal">
+          <div class="target-card ask-push">
+            <div class="ask-push_glow" aria-hidden="true"></div>
+            <div class="ask-push_edge" aria-hidden="true"></div>
+            <div class="target-head">
+              <span class="target-num"><span class="target-count" data-count-to="5">5</span><i>秒</i></span>
+              <h3 class="target-title">快速检索目标游戏</h3>
+              <p class="target-desc">全站常驻全局搜索，支持 IP 名称与玩法关键词模糊联想，直达开玩。</p>
+            </div>
+
+            <div class="target-anim" aria-hidden="true">
+              <div class="anim-search-bar">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.55;flex-shrink:0;">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <span class="anim-search-type">狂赌之渊 ALL IN</span>
+              </div>
+              <div class="anim-search-result">
+                <div class="anim-search-meta">
+                  <span class="anim-game-ico"></span>
+                  <div>
+                    <div class="anim-game-name">狂赌之渊 ALL IN</div>
+                    <div class="anim-game-sub">★ 8.9 · IP 棋盘</div>
+                  </div>
+                </div>
+                <span class="anim-start-pill">Start</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="target-card ask-push">
+            <div class="ask-push_glow" aria-hidden="true"></div>
+            <div class="ask-push_edge" aria-hidden="true"></div>
+            <div class="target-head">
+              <span class="target-num"><span class="target-count" data-count-to="3">3</span><i>屏</i></span>
+              <h3 class="target-title">核心信息纵览完毕</h3>
+              <p class="target-desc">将冗长的 5–8 屏信息流收敛为焦点、榜单与精选推荐三段清晰节奏。</p>
+            </div>
+
+            <div class="target-anim" aria-hidden="true">
+              <div class="anim-screens-wrap">
+                <div class="anim-mini-phone">
+                  <div class="anim-feed-track">
+                    <div class="anim-feed-block is-hero">
+                      <span class="anim-feed-tag">焦点 Hero</span>
+                      <span class="anim-feed-bar"></span>
+                    </div>
+                    <div class="anim-feed-block">
+                      <span class="anim-feed-tag">排行 Top 3</span>
+                      <span class="anim-feed-bar" style="width:46%;"></span>
+                    </div>
+                    <div class="anim-feed-block">
+                      <span class="anim-feed-tag">视频与新游</span>
+                      <span class="anim-feed-bar" style="width:74%;"></span>
+                    </div>
+                    <div class="anim-feed-block">
+                      <span class="anim-feed-tag">资讯与发现</span>
+                      <span class="anim-feed-bar" style="width:52%;"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="anim-rail-col">
+                  <div class="anim-rail-step"><span class="anim-rail-dot"></span>01 焦点与榜单</div>
+                  <div class="anim-rail-step"><span class="anim-rail-dot"></span>02 新作与视频</div>
+                  <div class="anim-rail-step"><span class="anim-rail-dot"></span>03 预约与资讯</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="target-card ask-push">
+            <div class="ask-push_glow" aria-hidden="true"></div>
+            <div class="ask-push_edge" aria-hidden="true"></div>
+            <div class="target-head">
+              <span class="target-num"><span class="target-count" data-count-to="10">10</span><i>秒</i></span>
+              <h3 class="target-title">筛选直达开玩</h3>
+              <p class="target-desc">单行品类筛选搭配评分标签与 AI 兜底推荐，400 款游戏池内快速决策。</p>
+            </div>
+
+            <div class="target-anim" aria-hidden="true">
+              <div class="anim-chips-row">
+                <span class="anim-chip">ALL</span>
+                <span class="anim-chip anim-chip--rpg">RPG</span>
+                <span class="anim-chip">IP</span>
+                <span class="anim-chip">卡牌</span>
+              </div>
+              <div class="anim-filter-cards">
+                <div class="anim-fcard anim-fcard--hit">
+                  <span style="white-space:nowrap;">龙女仆幻想曲</span>
+                  <span class="anim-start-pill">Start</span>
+                </div>
+                <div class="anim-fcard anim-fcard--dim">
+                  <span>解绳大师</span>
+                </div>
+                <div class="anim-fcard anim-fcard--hit">
+                  <span>女王之刃</span>
+                  <span class="anim-start-pill">Start</span>
+                </div>
+                <div class="anim-fcard anim-fcard--dim">
+                  <span>蜡笔小新</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         独立全屏横滑 · 用户链路与 G button 闭环（amaterasu.ai 风格）
+    ======================================================= -->
+    <section class="loop-section" id="gbutton-loop" data-loop-phase="0" aria-label="用户链路与 G button 闭环">
+      <div class="loop-sticky">
+        <div class="loop-top-progress" aria-hidden="true">
+          <div class="loop-top-progress-fill" id="loopProgressFill"></div>
+        </div>
+
+        <div class="loop-scenes">
+          <!-- Phase 0: 改版前 · 线性滞留 -->
+          <div class="loop-scene is-active" data-loop-scene="0" aria-label="改版前用户链路">
+            <div class="loop-track" id="loopTrackBefore">
+              <div class="loop-slot">
+                <div class="loop-orb">
+                  <span class="loop-orb-title">用户</span>
+                  <span class="loop-orb-sub">单一动漫 IP 粉丝引流</span>
+                </div>
+                <div class="loop-arrow" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26M26 5L21.5 1M26 5L21.5 9" stroke="currentColor" stroke-width="1"/></svg>
+                </div>
+              </div>
+
+              <div class="loop-slot">
+                <div class="loop-orb">
+                  <span class="loop-orb-title">游戏 / 平台广告</span>
+                  <span class="loop-orb-sub">站外投放触达</span>
+                </div>
+                <div class="loop-arrow" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26M26 5L21.5 1M26 5L21.5 9" stroke="currentColor" stroke-width="1"/></svg>
+                </div>
+              </div>
+
+              <div class="loop-slot">
+                <div class="loop-orb">
+                  <span class="loop-orb-title">进入游戏</span>
+                  <span class="loop-orb-sub">直接进入单款 H5 游玩</span>
+                </div>
+                <div class="loop-arrow" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26M26 5L21.5 1M26 5L21.5 9" stroke="currentColor" stroke-width="1"/></svg>
+                </div>
+              </div>
+
+              <div class="loop-slot">
+                <div class="loop-orb">
+                  <span class="loop-orb-title">G button</span>
+                  <span class="loop-orb-sub">仅承担单游账号与设置</span>
+                </div>
+                <div class="loop-arrow" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26M26 5L21.5 1M26 5L21.5 9" stroke="currentColor" stroke-width="1"/></svg>
+                </div>
+              </div>
+
+              <div class="loop-slot">
+                <div class="loop-orb loop-orb--dead">
+                  <span class="loop-orb-title">仍滞留游戏内</span>
+                  <span class="loop-orb-sub">缺少平台入口，流失即中断</span>
+                </div>
+                <div class="loop-arrow" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/></svg>
+                </div>
+              </div>
+
+              <div class="loop-slot">
+                <div class="loop-orb loop-orb--dead">
+                  <span class="loop-orb-title">单次体验中断</span>
+                  <span class="loop-orb-sub">难以触达新游与平台生态</span>
+                </div>
+                <div class="loop-arrow" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase 1: 改版后 · G button 升级闭环 -->
+          <div class="loop-scene" data-loop-scene="1" aria-label="改版后 G button 闭环">
+            <div class="loop-track" id="loopTrackAfter">
+              <div class="loop-slot">
+                <div class="loop-orb">
+                  <span class="loop-orb-title">用户</span>
+                  <span class="loop-orb-sub">玩法与兴趣驱动的全品类玩家</span>
+                </div>
+                <div class="loop-arrow loop-arrow--lime" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26M26 5L21.5 1M26 5L21.5 9" stroke="currentColor" stroke-width="1"/></svg>
+                </div>
+              </div>
+
+              <div class="loop-slot">
+                <div class="loop-orb">
+                  <span class="loop-orb-title">游戏 / 平台广告</span>
+                  <span class="loop-orb-sub">多品类内容精准引流</span>
+                </div>
+                <div class="loop-arrow loop-arrow--lime" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26M26 5L21.5 1M26 5L21.5 9" stroke="currentColor" stroke-width="1"/></svg>
+                </div>
+              </div>
+
+              <div class="loop-slot">
+                <div class="loop-orb">
+                  <span class="loop-orb-title">进入游戏</span>
+                  <span class="loop-orb-sub">即点即玩，无缝开局</span>
+                </div>
+                <div class="loop-arrow loop-arrow--lime" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26M26 5L21.5 1M26 5L21.5 9" stroke="currentColor" stroke-width="1"/></svg>
+                </div>
+              </div>
+
+              <div class="loop-slot">
+                <div class="loop-orb loop-orb--accent">
+                  <span class="loop-orb-title">G button 升级</span>
+                  <span class="loop-orb-sub">游戏内全局悬浮回流枢纽</span>
+                </div>
+                <div class="loop-arrow loop-arrow--lime" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26M26 5L21.5 1M26 5L21.5 9" stroke="currentColor" stroke-width="1"/></svg>
+                </div>
+              </div>
+
+              <div class="loop-slot">
+                <div class="loop-orb loop-orb--solid">
+                  <span class="loop-orb-title">回到 G123 平台</span>
+                  <span class="loop-orb-sub">游玩间隙一键返回主站</span>
+                </div>
+                <div class="loop-arrow loop-arrow--lime" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26M26 5L21.5 1M26 5L21.5 9" stroke="currentColor" stroke-width="1"/></svg>
+                </div>
+              </div>
+
+              <div class="loop-slot">
+                <div class="loop-orb loop-orb--accent">
+                  <span class="loop-orb-title">发现新游 · 持续留存</span>
+                  <span class="loop-orb-sub">领取福利、探索 400 款生态</span>
+                </div>
+                <div class="loop-arrow loop-arrow--lime" aria-hidden="true">
+                  <svg width="28" height="10" viewBox="0 0 28 10" fill="none"><path d="M0 5H26M26 5L21.5 1M26 5L21.5 9" stroke="currentColor" stroke-width="1"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="loop-hud">
+          <div class="loop-copy-wrap">
+            <div class="loop-copy-panel is-active" data-loop-copy="0">
+              <span class="loop-phase-tag">改版前</span>
+              <p class="loop-statement">玩家进入游戏后停留在单款体验内，缺少回到平台的触点，流量止步于单次游玩。</p>
+            </div>
+
+            <div class="loop-copy-panel" data-loop-copy="1">
+              <span class="loop-phase-tag loop-phase-tag--after">改版后</span>
+              <p class="loop-statement">通过升级游戏内全局悬浮 <strong>G button</strong>，打通游玩间隙回流平台的最后一步，形成全品类留存闭环。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         Askane "Une méthodo" 风格 · 改版方向定义（4 项核心目标）
+    ======================================================= -->
+    <section class="method-section" id="design-plates" aria-label="改版方向定义">
+      <div class="method-container">
+        <div class="method-layout">
+          <!-- Left Sticky Title -->
+          <div class="method-head reveal">
+            <h2 class="method-title">改版<span class="method-title-accent">方向</span><br>定义</h2>
+            <p class="method-lead">
+              围绕移动端检索、首屏效率、海量筛选与游戏内回流四个核心断层，确立清晰可落地的改版目标。
+            </p>
+          </div>
+
+          <!-- Right 4 Stacked Method Cards -->
+          <div class="method-steps">
+            <!-- 01 -->
+            <article class="method-card ask-push reveal">
+              <div class="ask-push_glow" aria-hidden="true"></div>
+              <div class="ask-push_edge" aria-hidden="true"></div>
+              <div class="method-card-inner">
+                <div class="method-content">
+                  <h3 class="method-name">3秒内可搜索到目标游戏</h3>
+                  <p class="method-desc">前置全站常驻搜索与模糊联想，直达目标游戏。</p>
+                </div>
+                <div class="method-visual" aria-hidden="true">
+                  <svg class="method-svg" viewBox="0 0 276 188" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Search Input -->
+                    <rect x="20" y="28" width="236" height="36" rx="9" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                    <circle cx="38" cy="46" r="5.5" stroke="#E3FF34" stroke-width="1.3" />
+                    <line x1="42" y1="50" x2="46" y2="54" stroke="#E3FF34" stroke-width="1.3" stroke-linecap="round" />
+                    <rect x="54" y="42" width="76" height="8" rx="4" fill="rgba(255,255,255,0.72)" />
+                    <rect x="135" y="38" width="1.5" height="16" fill="#E3FF34" class="m-cursor-blink" />
+                    <rect x="212" y="36" width="34" height="20" rx="10" fill="rgba(227,255,52,0.14)" stroke="rgba(227,255,52,0.45)" stroke-width="1" />
+                    <text x="229" y="49.5" text-anchor="middle" fill="#E3FF34" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="500">3s</text>
+
+                    <!-- Instant Matched Result -->
+                    <g class="m-pop-card">
+                      <rect x="20" y="78" width="236" height="54" rx="10" fill="rgba(227,255,52,0.05)" stroke="rgba(227,255,52,0.38)" stroke-width="1" />
+                      <rect x="32" y="90" width="30" height="30" rx="7" fill="rgba(227,255,52,0.22)" stroke="rgba(227,255,52,0.5)" stroke-width="1" />
+                      <rect x="72" y="95" width="84" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.88" />
+                      <rect x="72" y="109" width="54" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.34" />
+                      <rect x="196" y="94" width="48" height="22" rx="11" fill="#E3FF34" />
+                      <text x="220" y="108.5" text-anchor="middle" fill="#09090B" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="600">Start</text>
+                    </g>
+
+                    <!-- Secondary Suggestion -->
+                    <rect x="20" y="142" width="236" height="24" rx="7" fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+                    <rect x="32" y="151" width="96" height="6" rx="3" fill="rgba(255,255,255,0.22)" />
+                  </svg>
+                </div>
+              </div>
+            </article>
+
+            <!-- 02 -->
+            <article class="method-card ask-push reveal">
+              <div class="ask-push_glow" aria-hidden="true"></div>
+              <div class="ask-push_edge" aria-hidden="true"></div>
+              <div class="method-card-inner">
+                <div class="method-content">
+                  <h3 class="method-name">首页核心信息2屏内完成</h3>
+                  <p class="method-desc">收敛冗余模块，两屏内清晰呈现焦点与榜单。</p>
+                </div>
+                <div class="method-visual" aria-hidden="true">
+                  <svg class="method-svg" viewBox="0 0 276 188" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <clipPath id="mPhoneClip">
+                        <rect x="78" y="24" width="112" height="140" rx="14" />
+                      </clipPath>
+                    </defs>
+                    <!-- Mini Phone Frame -->
+                    <rect x="78" y="24" width="112" height="140" rx="14" fill="#0E0E12" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+                    <g clip-path="url(#mPhoneClip)">
+                      <g class="m-screen-glide">
+                        <!-- Screen 1: Hero Focal -->
+                        <rect x="88" y="34" width="92" height="54" rx="8" fill="rgba(227,255,52,0.12)" stroke="rgba(227,255,52,0.42)" stroke-width="1" />
+                        <rect x="96" y="44" width="46" height="6" rx="3" fill="#E3FF34" />
+                        <rect x="96" y="56" width="68" height="5" rx="2.5" fill="rgba(255,255,255,0.45)" />
+                        <rect x="96" y="68" width="32" height="12" rx="6" fill="#E3FF34" />
+                        <!-- Screen 2: Ranking & Picks -->
+                        <rect x="88" y="96" width="92" height="54" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                        <rect x="96" y="106" width="22" height="22" rx="5" fill="rgba(255,255,255,0.1)" />
+                        <rect x="124" y="108" width="46" height="6" rx="3" fill="rgba(255,255,255,0.65)" />
+                        <rect x="124" y="120" width="34" height="5" rx="2.5" fill="rgba(255,255,255,0.28)" />
+                        <rect x="96" y="136" width="76" height="6" rx="3" fill="rgba(255,255,255,0.18)" />
+                        <!-- Bottom Cap -->
+                        <rect x="88" y="158" width="92" height="44" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+                        <rect x="96" y="168" width="52" height="6" rx="3" fill="rgba(255,255,255,0.35)" />
+                      </g>
+                    </g>
+                    <!-- 2-Screen Rail Indicator -->
+                    <line x1="210" y1="68" x2="210" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                    <circle cx="210" cy="78" r="3.5" class="m-dot-1" />
+                    <circle cx="210" cy="110" r="3.5" class="m-dot-2" />
+                    <text x="222" y="81.5" fill="rgba(255,255,255,0.58)" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">1F</text>
+                    <text x="222" y="113.5" fill="rgba(255,255,255,0.58)" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">2F</text>
+                  </svg>
+                </div>
+              </div>
+            </article>
+
+            <!-- 03 -->
+            <article class="method-card ask-push reveal">
+              <div class="ask-push_glow" aria-hidden="true"></div>
+              <div class="ask-push_edge" aria-hidden="true"></div>
+              <div class="method-card-inner">
+                <div class="method-content">
+                  <h3 class="method-name">300款可通过筛选10秒内触达</h3>
+                  <p class="method-desc">单行品类与评分筛选，在海量游戏池快速决策。</p>
+                </div>
+                <div class="method-visual" aria-hidden="true">
+                  <svg class="method-svg" viewBox="0 0 276 188" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Single-Row Category Chips -->
+                    <rect x="20" y="26" width="44" height="22" rx="11" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                    <text x="42" y="40.5" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">ALL</text>
+                    <rect x="72" y="26" width="48" height="22" rx="11" stroke-width="1" class="m-chip-active" />
+                    <text x="96" y="40.5" text-anchor="middle" fill="#E3FF34" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="500">RPG</text>
+                    <rect x="128" y="26" width="46" height="22" rx="11" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                    <text x="151" y="40.5" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">SLG</text>
+                    <rect x="204" y="26" width="52" height="22" rx="11" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+                    <text x="230" y="40.5" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5">300+</text>
+
+                    <!-- 2x2 Filtered Game Grid -->
+                    <g>
+                      <rect x="20" y="62" width="112" height="46" rx="9" stroke-width="1" class="m-grid-hit" />
+                      <rect x="30" y="73" width="24" height="24" rx="6" fill="rgba(227,255,52,0.22)" />
+                      <rect x="62" y="76" width="56" height="7" rx="3.5" fill="rgba(255,255,255,0.86)" />
+                      <rect x="62" y="88" width="34" height="5" rx="2.5" fill="#E3FF34" fill-opacity="0.7" />
+                    </g>
+                    <g class="m-grid-dim">
+                      <rect x="144" y="62" width="112" height="46" rx="9" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+                      <rect x="154" y="73" width="24" height="24" rx="6" fill="rgba(255,255,255,0.09)" />
+                      <rect x="186" y="76" width="52" height="7" rx="3.5" fill="rgba(255,255,255,0.45)" />
+                      <rect x="186" y="88" width="30" height="5" rx="2.5" fill="rgba(255,255,255,0.2)" />
+                    </g>
+                    <g class="m-grid-dim">
+                      <rect x="20" y="118" width="112" height="46" rx="9" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+                      <rect x="30" y="129" width="24" height="24" rx="6" fill="rgba(255,255,255,0.09)" />
+                      <rect x="62" y="132" width="50" height="7" rx="3.5" fill="rgba(255,255,255,0.45)" />
+                      <rect x="62" y="144" width="32" height="5" rx="2.5" fill="rgba(255,255,255,0.2)" />
+                    </g>
+                    <g>
+                      <rect x="144" y="118" width="112" height="46" rx="9" stroke-width="1" class="m-grid-hit" />
+                      <rect x="154" y="129" width="24" height="24" rx="6" fill="rgba(227,255,52,0.22)" />
+                      <rect x="186" y="132" width="56" height="7" rx="3.5" fill="rgba(255,255,255,0.86)" />
+                      <rect x="186" y="144" width="34" height="5" rx="2.5" fill="#E3FF34" fill-opacity="0.7" />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </article>
+
+            <!-- 04 -->
+            <article class="method-card ask-push reveal">
+              <div class="ask-push_glow" aria-hidden="true"></div>
+              <div class="ask-push_edge" aria-hidden="true"></div>
+              <div class="method-card-inner">
+                <div class="method-content">
+                  <h3 class="method-name">优化G button交互形成闭环</h3>
+                  <p class="method-desc">升级全局悬浮 G button，打通游玩间隙回流闭环。</p>
+                </div>
+                <div class="method-visual" aria-hidden="true">
+                  <svg class="method-svg" viewBox="0 0 276 188" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Continuous Loop Arc -->
+                    <path d="M 96 66 C 122 36, 174 36, 198 66" stroke="rgba(227,255,52,0.6)" stroke-width="1.2" fill="none" class="m-loop-dash" />
+                    <path d="M 198 122 C 174 152, 122 152, 96 122" stroke="rgba(255,255,255,0.24)" stroke-width="1.2" fill="none" class="m-loop-dash" />
+
+                    <!-- Left: Floating G Button Hub -->
+                    <g class="m-gbtn-pulse">
+                      <circle cx="84" cy="94" r="30" fill="rgba(227,255,52,0.08)" stroke="#E3FF34" stroke-width="1.2" />
+                      <circle cx="84" cy="94" r="20" fill="rgba(227,255,52,0.16)" stroke="rgba(227,255,52,0.5)" stroke-width="1" />
+                      <text x="84" y="100" text-anchor="middle" fill="#E3FF34" font-family="Plus Jakarta Sans, sans-serif" font-size="17" font-weight="600">G</text>
+                    </g>
+
+                    <!-- Right: G123 Platform Return Card -->
+                    <rect x="164" y="66" width="84" height="56" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+                    <text x="206" y="90" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="500">G123</text>
+                    <rect x="180" y="100" width="52" height="5" rx="2.5" fill="rgba(227,255,52,0.65)" />
+                  </svg>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         连续中心 3D 真机互动导览 · 首页 / AI / 游戏库 / 详情 / 资讯 / 个人中心
+         （复用完全一致的 3D iPhone 17 Pro 模型与左右信息布局，屏幕内嵌真实可交互 G123 Mobile）
+    ======================================================= -->
+    <section class="hole-section hole-section--product" id="product-walkthrough" aria-label="G123 改版交互全景导览">
+      <!-- Navigation Anchor Sentinels for Top Nav & Scroll-Spy -->
+      <div id="home-redesign" class="live-walk-anchor" style="top: 0%;"></div>
+      <div id="ai-redesign" class="live-walk-anchor" style="top: 22%;"></div>
+      <div id="library-redesign" class="live-walk-anchor" style="top: 34%;"></div>
+      <div id="ecosystem" class="live-walk-anchor" style="top: 78%;"></div>
+
+      <div class="hole-sticky">
+        <div class="hole-progress-bar" id="liveWalkProgressBar" aria-hidden="true"></div>
+
+        <div class="hole-ticks" aria-label="设计章节进度">
+          <button class="hole-tick is-active" type="button" data-live-tick="0" aria-label="首页首屏与拇指热区" aria-current="step"></button>
+          <button class="hole-tick" type="button" data-live-tick="1" aria-label="主推排行预约两屏搞定" aria-current="false"></button>
+          <button class="hole-tick" type="button" data-live-tick="2" aria-label="平台 AI 活动提醒与代领" aria-current="false"></button>
+          <button class="hole-tick" type="button" data-live-tick="3" aria-label="游戏库 10 秒快速定位" aria-current="false"></button>
+          <button class="hole-tick" type="button" data-live-tick="4" aria-label="游戏库 AI 主动荐游" aria-current="false"></button>
+          <button class="hole-tick" type="button" data-live-tick="5" aria-label="游戏内 AI 与 G button" aria-current="false"></button>
+          <button class="hole-tick" type="button" data-live-tick="6" aria-label="沉浸式游戏详情" aria-current="false"></button>
+          <button class="hole-tick" type="button" data-live-tick="7" aria-label="活动状态标签一目了然" aria-current="false"></button>
+          <button class="hole-tick" type="button" data-live-tick="8" aria-label="个人中心与 VIP 勋章" aria-current="false"></button>
+        </div>
+
+        <!-- Full-viewport 3D iPhone Layer (zero clipping during hole.money giant top-peek -> center shrink) -->
+        <div class="product-stage-layer" id="productPhoneStage" aria-label="G123 改版 3D 手机真机交互演示">
+          <canvas id="productHoleCanvas"></canvas>
+          <div class="product-live-overlay" id="productLiveOverlay">
+            <iframe
+              id="g123LiveFrame"
+              class="product-live-iframe"
+              src="./assets/g123/mobile/index.html?embed=1&v=31"
+              title="G123 Mobile 新版交互原型"
+              loading="eager"
+            ></iframe>
+          </div>
+        </div>
+
+        <div class="hole-stage">
+          <!-- Left Editorial Narrative Column (Exact same classes as #pain-walkthrough) -->
+          <div class="hole-col hole-col--left">
+            <!-- 0: Home Hero + Thumb Heat-Zone -->
+            <div class="hole-step-block is-active" data-live-step="0">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">暗色首屏与单手热区</h2>
+              <p class="hole-dsc">以拇指热区验证首屏落点，底部快速启动胶囊与主 Banner 开始按钮均处于单手轻松触达范围。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">3s</span>
+                <span class="hole-metric-label">快速进入常玩游戏</span>
+              </div>
+            </div>
+
+            <!-- 1: Home Feed -> Pre-registration -->
+            <div class="hole-step-block" data-live-step="1">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">主推、排行与预约两屏搞定</h2>
+              <p class="hole-dsc">向下滑动自动收起快捷胶囊，将主推游戏、排行游戏与事前预约收敛在两屏内完整呈现。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">2 屏</span>
+                <span class="hole-metric-label">主推 · 排行 · 事前预约一气呵成</span>
+              </div>
+            </div>
+
+            <!-- 2: AI Platform Daily Activity Claim -->
+            <div class="hole-step-block" data-live-step="2">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">平台主动伴随与福利代领</h2>
+              <p class="hole-dsc">进入平台即主动唤出今日在玩游戏的活动提醒，支持一键代领并在领取成功后即时反馈结果。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">1 键</span>
+                <span class="hole-metric-label">活动提醒 · 代领 · 成功即时提示</span>
+              </div>
+            </div>
+
+            <!-- 3: Library & Search (Moved before In-Game) -->
+            <div class="hole-step-block" data-live-step="3">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">常驻搜索与 10 秒筛选定位</h2>
+              <p class="hole-dsc">淘汰双行互斥标签与冗长 SEO 文案，前置顶部搜索与单行品类，在 300+ 游戏池内快速锁定想玩的游戏。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">10s</span>
+                <span class="hole-metric-label">快速定位想玩游戏</span>
+              </div>
+            </div>
+
+            <!-- 4: Library Scroll -> AI Recommendation -->
+            <div class="hole-step-block" data-live-step="4">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">浏览犹豫时 AI 主动荐游</h2>
+              <p class="hole-dsc">继续下滑筛选仍未做出决定时，自动弹出液态 AI 辅助浮层，结合常玩偏好精准推荐同玩法新作。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">AI</span>
+                <span class="hole-metric-label">结合常玩偏好主动推游</span>
+              </div>
+            </div>
+
+            <!-- 5: AI In-Game + G button (Now after Library) -->
+            <div class="hole-step-block" data-live-step="5">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">游戏内伴随与回流闭环</h2>
+              <p class="hole-dsc">升级全局悬浮 G button，在游玩间隙同步打通卡点攻略、免费道具一键领取与回流主站。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">1 键</span>
+                <span class="hole-metric-label">免费道具领取与回流主站</span>
+              </div>
+            </div>
+
+            <!-- 6: Game Detail -->
+            <div class="hole-step-block" data-live-step="6">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">沉浸式详情与即点即玩</h2>
+              <p class="hole-dsc">以全幅角色主视觉建立第一眼吸引力，收拢冗长介绍文本，将高亮 Start 主按钮常驻底部。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">10 秒</span>
+                <span class="hole-metric-label">筛选浏览直达开局</span>
+              </div>
+            </div>
+
+            <!-- 7: News with Status Tags -->
+            <div class="hole-step-block" data-live-step="7">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">增加标签，现存活动一目了然</h2>
+              <p class="hole-dsc">升级为暗色图文卡片并增加「进行中」「已结束」状态标签，无需点进详情即可识别当前有效活动。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">进行中</span>
+                <span class="hole-metric-label">状态标签与活动日期一眼识别</span>
+              </div>
+            </div>
+
+            <!-- 8: Profile & VIP -->
+            <div class="hole-step-block" data-live-step="8">
+              <span class="hole-accent-bar" aria-hidden="true"></span>
+              <h2 class="hole-hl">个人资产与 VIP 荣誉</h2>
+              <p class="hole-dsc">重塑个人中心为游戏化荣誉档案，集中承接最近游玩、社交绑定与 R1–R15+ 阶梯特权。</p>
+              <div class="hole-metric-anchor">
+                <span class="hole-metric-val">R15+</span>
+                <span class="hole-metric-label">四阶材质勋章成长体系</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Spacer matching #pain-walkthrough's 3-column geometry -->
+          <div class="hole-phone-spacer" id="productPhoneSpacer" aria-hidden="true"></div>
+
+          <!-- Right Editorial Breakdown Column (Exact same classes as #pain-walkthrough) -->
+          <div class="hole-col hole-col--right">
+            <!-- 0: Home Hero + Thumb Heat-Zone -->
+            <div class="hole-step-block is-active" data-live-step="0">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>快速启动区域落入绿色舒适区</h4>
+                </div>
+                <p>悬浮最近游戏胶囊紧贴毛玻璃底栏上方，老用户单手拇指无需大幅伸展，3 秒直达常玩游戏。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>主 Banner 开始按钮轻松触达</h4>
+                </div>
+                <p>顶部多态焦点卡将高亮 Start 按钮锚定在右侧可达弧线内，兼顾首屏视觉冲击与单手开局效率。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">拇指热区</span>
+                <span class="hole-tag">快速启动</span>
+                <span class="hole-tag">主 Banner Start</span>
+              </div>
+            </div>
+
+            <!-- 1: Home Feed -> Pre-registration -->
+            <div class="hole-step-block" data-live-step="1">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>主推与排行清晰承接</h4>
+                </div>
+                <p>首屏聚焦主推焦点与 Top 3 榜单，引入宣传视频预览强化点击欲，彻底告别 5–8 屏冗长列表。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>事前预约两屏内直达</h4>
+                </div>
+                <p>随下滑自然收起快捷胶囊释放视野，两屏内即可完整浏览主推游戏、排行游戏与事前预约转化。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">主推游戏</span>
+                <span class="hole-tag">排行游戏</span>
+                <span class="hole-tag">事前预约</span>
+              </div>
+            </div>
+
+            <!-- 2: AI Platform Daily Activity Claim -->
+            <div class="hole-step-block" data-live-step="2">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>今日活动与福利主动提示</h4>
+                </div>
+                <p>AI 主动汇总当日在玩游戏的登录体力与联动礼包活动，以低打扰液态浮层询问是否需要代领。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>一键代领并即时反馈成功</h4>
+                </div>
+                <p>点击「一键帮我领取」后 AI 自动完成入包，并直接在浮层内给出领取成功提示，省去逐游切换。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">活动提醒</span>
+                <span class="hole-tag">一键代领</span>
+                <span class="hole-tag">成功反馈</span>
+              </div>
+            </div>
+
+            <!-- 3: Library & Search -->
+            <div class="hole-step-block" data-live-step="3">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>顶部常驻模糊搜索</h4>
+                </div>
+                <p>全站入口常驻检索框，支持 IP 名称与玩法关键词联想，已知目标 3 秒直达开局。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>单行品类与评分锚点</h4>
+                </div>
+                <p>将原本杂乱的双行标签收拢为单行品类搭配评分标签（★ 8.9），10 秒内快速定位想玩游戏。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">常驻搜索</span>
+                <span class="hole-tag">单行品类</span>
+                <span class="hole-tag">10 秒定位</span>
+              </div>
+            </div>
+
+            <!-- 4: Library Scroll -> AI Recommendation -->
+            <div class="hole-step-block" data-live-step="4">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>下滑浏览触发 AI 主动推游</h4>
+                </div>
+                <p>检测到玩家在海量游戏池中反复滑动却未点开游戏时，自动浮现 AI 液态卡片提供个性推荐。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>结合常玩偏好直达详情</h4>
+                </div>
+                <p>基于历史常玩玩法说明推荐理由，点击内嵌游戏胶囊即可一键跳转详情并开玩。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">AI 主动荐游</span>
+                <span class="hole-tag">偏好匹配</span>
+                <span class="hole-tag">超时兜底</span>
+              </div>
+            </div>
+
+            <!-- 5: AI In-Game -->
+            <div class="hole-step-block" data-live-step="5">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>卡点攻略与一键领奖</h4>
+                </div>
+                <p>实时盘点当日免费骰子、金币与角色奖励一键入包，自动识别卡点提供破局建议。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>从单游无缝回流 G123</h4>
+                </div>
+                <p>点击悬浮 G button 返回主站发现新游与福利，彻底打通单游流量向全站生态的闭环。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">悬浮 G button</span>
+                <span class="hole-tag">一键领奖</span>
+                <span class="hole-tag">回流闭环</span>
+              </div>
+            </div>
+
+            <!-- 6: Game Detail -->
+            <div class="hole-step-block" data-live-step="6">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>视觉前置与简介折叠</h4>
+                </div>
+                <p>移除大段堆叠的 SEO 说明文案，以角色主视觉、核心评分与可展开简介聚焦转化。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>常驻底部 Start 转化条</h4>
+                </div>
+                <p>无论滚动至详情任意位置，荧光黄 Start 按钮始终贴合底部单手可达区域，一触即玩。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">全幅主视觉</span>
+                <span class="hole-tag">信息折叠</span>
+                <span class="hole-tag">常驻 Start</span>
+              </div>
+            </div>
+
+            <!-- 7: News -->
+            <div class="hole-step-block" data-live-step="7">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>状态标签区分现存活动</h4>
+                </div>
+                <p>荧光黄「进行中」与灰阶「已结束」标签配合活动起止日期，现存可参与的活动一眼锁定。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>分类检索与预约转化</h4>
+                </div>
+                <p>整合资讯分类筛选与站内检索，点击直达活动文章详情并无缝衔接预约与开玩转化。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">状态标签</span>
+                <span class="hole-tag">现存活动</span>
+                <span class="hole-tag">预约导流</span>
+              </div>
+            </div>
+
+            <!-- 8: Profile & VIP -->
+            <div class="hole-step-block" data-live-step="8">
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>荣誉档案与陪伴数据</h4>
+                </div>
+                <p>突出玩家 ID、陪伴天数与游玩游戏数，将 LINE / Google / X / Apple 社交绑定紧凑收拢。</p>
+              </div>
+              <div class="hole-callout">
+                <div class="hole-callout-head">
+                  <span class="hole-callout-dot" aria-hidden="true"></span>
+                  <h4>阶梯 VIP 特权与设置整合</h4>
+                </div>
+                <p>点击等级卡直达 R1–R15+ 勋章特权面板，语言、客服与设置收入克制的暗色分组卡。</p>
+              </div>
+              <div class="hole-tags">
+                <span class="hole-tag">荣誉档案</span>
+                <span class="hole-tag">社交绑定</span>
+                <span class="hole-tag">VIP 阶梯</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIP Card Blackout & FLIP Morph Showcase (R10 lifts out of phone -> 4-tier gallery) -->
+        <div class="vip-morph-stage" id="vipMorphStage" aria-label="VIP 等级勋章材质体系">
+          <div class="gal-inner">
+            <div class="vip-morph-head" id="vipMorphHead">
+              <h2 class="gal-h2">VIP 等级勋章材质体系</h2>
+              <p class="gal-thesis">
+                按玩家月度消费（JPY）构建四阶材质递进，以光影、翼饰与徽标层次赋予长期用户清晰的身份认同。
+              </p>
+            </div>
+
+            <div class="vip-morph-grid" id="vipMorphGrid">
+              <div class="vip-morph-item" data-vip-slot="0">
+                <div class="vip-morph-card">
+                  <img src="./assets/g123/case/vip-r2.webp" alt="R1 至 R4 级用户勋章 R2" loading="eager" data-zoom />
+                </div>
+                <div class="vip-morph-label"><strong>R1 – R4</strong></div>
+              </div>
+
+              <div class="vip-morph-item" data-vip-slot="1">
+                <div class="vip-morph-card">
+                  <img src="./assets/g123/case/vip-r5.webp" alt="R5 至 R9 级用户勋章 R5" loading="eager" data-zoom />
+                </div>
+                <div class="vip-morph-label"><strong>R5 – R9</strong></div>
+              </div>
+
+              <div class="vip-morph-item" data-vip-slot="2" id="vipMorphR10Item">
+                <div class="vip-morph-card" id="vipMorphR10Card">
+                  <img src="./assets/g123/case/vip-r10.webp" alt="R10 至 R14 级用户勋章 R10" loading="eager" data-zoom />
+                </div>
+                <div class="vip-morph-label"><strong>R10 – R14</strong></div>
+              </div>
+
+              <div class="vip-morph-item" data-vip-slot="3">
+                <div class="vip-morph-card">
+                  <img src="./assets/g123/case/vip-r15.webp" alt="R15 级及以上用户勋章 R15" loading="eager" data-zoom />
+                </div>
+                <div class="vip-morph-label"><strong>R15+</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         Grand Finale Ending Page（全套改版全景展墙 + 结语动效）
+    ======================================================= -->
+    <section class="gal-room finale-ending" id="vip-badges" aria-label="G123 平台全套改版页面全景结束页">
+      <div class="finale-hero-stage">
+        <div class="finale-mosaic" aria-hidden="true">
+          <img src="./assets/g123/case/showcase-mosaic-clean.webp" alt="G123 平台全套改版页面全景展示" loading="lazy" />
+        </div>
+
+        <div class="finale-overlay">
+          <p class="finale-statement" id="finaleStatement">
+            让 400 款游戏拥有 40 款般的从容秩序<br />
+            5 秒检索、3 屏纵览、10 秒直达开玩
+          </p>
+        </div>
+      </div>
+
+      <footer class="finale-footer">
+        <div class="finale-footer-bar">
+          <span>G123 Game Platform Redesign · 2025 — 2026</span>
+          <a class="gal-top-btn" href="./index.html" style="text-decoration:none;">返回首页</a>
+        </div>
+        <div class="finale-next-works" aria-label="其他作品集入口">
+          <a class="finale-work-link" href="./d-system.html">
+            <span class="finale-work-meta">
+              <span class="finale-work-title">D System (Doraemon)</span>
+              <span class="finale-work-sub">AI-Native MCP Client · 内部任务工作流重构</span>
+            </span>
+            <span class="finale-work-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="finale-work-link" href="./DEV/index.html">
+            <span class="finale-work-meta">
+              <span class="finale-work-title">G123 Developer Portal</span>
+              <span class="finale-work-sub">面向中国开发者的全球 H5 出海平台</span>
+            </span>
+            <span class="finale-work-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Quiet Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭预览">×</button>
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    (function () {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* 0. Hero Word-by-Word Dual-Color Light-Up (Primary #E3FF34 -> White) */
+      const heroMorphTitle = document.getElementById('heroMorphTitle');
+      if (heroMorphTitle) {
+        let wordIdx = 0;
+        heroMorphTitle.querySelectorAll('.hero-line').forEach((lineEl) => {
+          const words = (lineEl.textContent || '').trim().split(/\s+/).filter(Boolean);
+          lineEl.textContent = '';
+          words.forEach((word) => {
+            const span = document.createElement('span');
+            span.className = 'hero-word';
+            span.textContent = word;
+            span.style.setProperty('--d', `${wordIdx * 60}ms`);
+            lineEl.appendChild(span);
+            wordIdx += 1;
+          });
+        });
+      }
+
+      /* 1. Calm Scroll Reveal */
+      const revealEls = document.querySelectorAll('.reveal');
+      if (prefersReducedMotion) {
+        revealEls.forEach((el) => el.classList.add('is-inview'));
+      } else {
+        const revObs = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-inview');
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+        );
+        revealEls.forEach((el) => revObs.observe(el));
+      }
+
+      /* 1.5 Sticky Damped 2-Line Chinese Dual-Color Light-Up Manifesto */
+      const manifestoLine = document.getElementById('manifestoLine');
+      const manifestoSec = document.getElementById('background');
+      if (manifestoLine && manifestoSec) {
+        const rawLines = (manifestoLine.dataset.lines || manifestoLine.textContent || '').split('|');
+        manifestoLine.textContent = '';
+        const tokenSpans = [];
+        rawLines.forEach((line, lineIdx) => {
+          if (lineIdx > 0) manifestoLine.appendChild(document.createElement('br'));
+          const tokens = line.match(/[0-9]+|./gu) || [];
+          tokens.forEach((tk) => {
+            const s = document.createElement('span');
+            s.className = 'm-word';
+            s.textContent = tk;
+            manifestoLine.appendChild(s);
+            if (tk.trim()) tokenSpans.push(s);
+          });
+        });
+
+        let targetP = prefersReducedMotion ? 1 : 0;
+        let smoothP = targetP;
+
+        function computeManifestoTarget() {
+          if (prefersReducedMotion) {
+            targetP = 1;
+            return;
+          }
+          const r = manifestoSec.getBoundingClientRect();
+          const runway = Math.max(1, manifestoSec.offsetHeight - window.innerHeight);
+          targetP = Math.max(0, Math.min(1, -r.top / runway));
+        }
+
+        function tickManifesto() {
+          requestAnimationFrame(tickManifesto);
+          const r = manifestoSec.getBoundingClientRect();
+          if (r.bottom < -120 || r.top > window.innerHeight + 120) return;
+
+          smoothP += (targetP - smoothP) * 0.08;
+          const total = tokenSpans.length;
+          const cursor = smoothP * (total + 3.5);
+          tokenSpans.forEach((s, i) => {
+            const isLit = cursor >= i + 3.2;
+            const isLeading = !isLit && cursor >= i + 0.1;
+            s.classList.toggle('is-lit', isLit);
+            s.classList.toggle('is-leading', isLeading);
+          });
+        }
+
+        window.addEventListener('scroll', computeManifestoTarget, { passive: true });
+        window.addEventListener('resize', computeManifestoTarget, { passive: true });
+        computeManifestoTarget();
+        smoothP = targetP;
+        requestAnimationFrame(tickManifesto);
+      }
+
+      /* 2. Quiet Navigation Scroll-Spy */
+      const navLinks = document.querySelectorAll('.gal-nav-link');
+      const sectionIds = ['background', 'research', 'home-redesign', 'ai-redesign', 'library-redesign', 'ecosystem'];
+      const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+
+      function updateActiveNav() {
+        const marker = window.scrollY + window.innerHeight * 0.34;
+        let currentId = sectionIds[0];
+        for (const sec of sections) {
+          if (marker >= sec.getBoundingClientRect().top + window.scrollY) {
+            currentId = sec.id;
+          }
+        }
+        navLinks.forEach((link) => {
+          link.classList.toggle('is-active', link.dataset.nav === currentId);
+        });
+      }
+      window.addEventListener('scroll', updateActiveNav, { passive: true });
+      updateActiveNav();
+
+      /* 3. Back to Top & Top-Right WORKS Switcher */
+      const backToTopBtn = document.getElementById('backToTopBtn');
+      if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        });
+      }
+
+      const galWorksWrap = document.getElementById('galWorksWrap');
+      const galWorksBtn = document.getElementById('galWorksBtn');
+      const galWorksMenu = document.getElementById('galWorksMenu');
+      if (galWorksWrap && galWorksBtn && galWorksMenu) {
+        let worksCloseTimer = null;
+        const setWorksOpen = (open) => {
+          if (worksCloseTimer) { clearTimeout(worksCloseTimer); worksCloseTimer = null; }
+          galWorksMenu.classList.toggle('is-open', open);
+          galWorksBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        const scheduleWorksClose = () => {
+          if (worksCloseTimer) clearTimeout(worksCloseTimer);
+          worksCloseTimer = setTimeout(() => setWorksOpen(false), 160);
+        };
+        galWorksWrap.addEventListener('mouseenter', () => setWorksOpen(true));
+        galWorksWrap.addEventListener('mouseleave', scheduleWorksClose);
+        galWorksMenu.addEventListener('mouseenter', () => setWorksOpen(true));
+        galWorksMenu.addEventListener('mouseleave', scheduleWorksClose);
+        galWorksBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setWorksOpen(!galWorksMenu.classList.contains('is-open'));
+        });
+        galWorksMenu.querySelectorAll('a').forEach((a) => {
+          a.addEventListener('click', () => setWorksOpen(false));
+        });
+        document.addEventListener('click', (e) => {
+          if (!galWorksWrap.contains(e.target)) setWorksOpen(false);
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setWorksOpen(false);
+        });
+      }
+
+      /* 4. Scroll-Scrubbed 4s Hero Background Video (刷新进入由原生倒放视频 1x 流畅播放一遍，结束后无缝衔接滚动驱动) */
+      (function initScrollHeroVideo() {
+        const video = document.getElementById('heroBgVideo');
+        const introVideo = document.getElementById('heroBgIntroVideo');
+        const openingEl = document.getElementById('opening');
+        if (!video || !openingEl) return;
+
+        video.pause();
+        let duration = 4.0;
+        let ready = false;
+        let targetProgress = prefersReducedMotion ? 1.0 : 0.0;
+        let smoothProgress = targetProgress;
+
+        const playIntro =
+          Boolean(introVideo) &&
+          !prefersReducedMotion &&
+          window.scrollY < openingEl.offsetHeight * 0.4;
+        let introActive = playIntro;
+
+        function finishIntro(syncFromIntroTime) {
+          if (!introVideo) return;
+          if (syncFromIntroTime && ready && isFinite(introVideo.currentTime)) {
+            const mapped = Math.max(0, Math.min(duration - 0.02, duration - introVideo.currentTime));
+            smoothProgress = duration > 0 ? mapped / duration : 0;
+            try {
+              video.currentTime = mapped;
+            } catch (_) {}
+          }
+          introActive = false;
+          introVideo.pause();
+          introVideo.classList.add('is-hidden');
+        }
+
+        if (introVideo) {
+          if (playIntro) {
+            introVideo.playbackRate = 1.0;
+            introVideo.currentTime = 0;
+            introVideo.addEventListener('ended', () => {
+              // 倒放视频的最后一帧即正放视频的第 0 帧，无缝切回主视频
+              smoothProgress = targetProgress;
+              if (ready) {
+                try {
+                  video.currentTime = Math.min(duration - 0.02, Math.max(0, smoothProgress * duration));
+                } catch (_) {}
+              }
+              finishIntro(false);
+            }, { once: true });
+            const p = introVideo.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => finishIntro(false));
+            }
+          } else {
+            finishIntro(false);
+          }
+        }
+
+        function computeProgress() {
+          if (prefersReducedMotion) {
+            targetProgress = 1.0;
+            return;
+          }
+          const rect = openingEl.getBoundingClientRect();
+          const span = Math.max(1, openingEl.offsetHeight);
+          targetProgress = Math.max(0, Math.min(1, -rect.top / span));
+          // 若用户在倒放过程中主动向下滚动，立即平滑切回滚动驱动
+          if (introActive && window.scrollY > 12) {
+            finishIntro(true);
+          }
+        }
+
+        function onMetaReady() {
+          if (video.duration && isFinite(video.duration)) {
+            duration = video.duration;
+          }
+          ready = true;
+          video.pause();
+          computeProgress();
+          smoothProgress = introActive ? 0 : targetProgress;
+          try {
+            video.currentTime = Math.min(duration - 0.02, Math.max(0, smoothProgress * duration));
+          } catch (_) {}
+        }
+
+        if (video.readyState >= 1) {
+          onMetaReady();
+        } else {
+          video.addEventListener('loadedmetadata', onMetaReady, { once: true });
+        }
+        video.load();
+
+        window.addEventListener('scroll', computeProgress, { passive: true });
+        window.addEventListener('resize', computeProgress, { passive: true });
+
+        function tickVideo() {
+          requestAnimationFrame(tickVideo);
+          if (!ready || introActive) return;
+          if (!video.paused) video.pause();
+          smoothProgress += (targetProgress - smoothProgress) * 0.14;
+          const desired = Math.min(duration - 0.02, Math.max(0, smoothProgress * duration));
+          if (!video.seeking && Math.abs(video.currentTime - desired) > 0.016) {
+            try {
+              video.currentTime = desired;
+            } catch (_) {}
+          }
+        }
+        requestAnimationFrame(tickVideo);
+
+        window.__G123_HERO_VIDEO__ = {
+          getStatus() {
+            return {
+              ready,
+              introActive,
+              paused: video.paused,
+              introTime: introVideo ? Number((introVideo.currentTime || 0).toFixed(3)) : null,
+              duration: Number(duration.toFixed(3)),
+              currentTime: Number((video.currentTime || 0).toFixed(3)),
+              targetProgress: Number(targetProgress.toFixed(4))
+            };
+          }
+        };
+      })();
+
+      /* 5. Product Walkthrough is driven by ./assets/g123/product-hole-3d.js */
+
+      /* 8. Quiet Lightbox */
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+
+      function openLightbox(src, alt) {
+        lightboxImg.src = src;
+        lightboxImg.alt = alt || '';
+        lightbox.classList.add('is-open');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('is-open');
+      }
+
+      document.querySelectorAll('img[data-zoom]').forEach((img) => {
+        img.addEventListener('click', () => openLightbox(img.src, img.alt));
+      });
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox || e.target === lightboxClose) closeLightbox();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+      });
+
+      /* 9. Double Diamond Proportional Scaling & <=1.5s Scroll Drafting */
+      const ddViewport = document.getElementById('ddViewport');
+      const ddStage = document.getElementById('ddStage');
+
+      function fitDoubleDiamond() {
+        if (!ddViewport || !ddStage) return;
+        const w = ddViewport.clientWidth;
+        if (w > 0) {
+          const s = w / 1920;
+          ddStage.style.transform = `scale(${s})`;
+          ddStage.style.top = `${-130 * s}px`;
+        }
+      }
+
+      fitDoubleDiamond();
+      if (window.ResizeObserver && ddViewport) {
+        new ResizeObserver(fitDoubleDiamond).observe(ddViewport);
+      } else {
+        window.addEventListener('resize', fitDoubleDiamond);
+      }
+
+      const drawableEls = ddStage.querySelectorAll('.draw-solid, .draw-mask');
+      drawableEls.forEach((el) => {
+        const len = Math.ceil(el.getTotalLength()) + 2;
+        el.style.strokeDasharray = `${len}`;
+        el.style.strokeDashoffset = prefersReducedMotion ? '0' : `${len}`;
+      });
+
+      if (prefersReducedMotion) {
+        ddStage.querySelectorAll('.dd-reveal, .dd-edge-label, .diamond-fill').forEach((el) => {
+          el.classList.add('is-visible');
+        });
+        return;
+      }
+
+      let ddPlayed = false;
+      const DRAFT_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const schedule = (ms, fn) => setTimeout(fn, ms);
+
+      function drawStep(step, dur, stagger = 0) {
+        ddStage.querySelectorAll(`[data-step="${step}"]`).forEach((el, i) => {
+          schedule(i * stagger, () => {
+            if (el.classList.contains('draw-solid')) {
+              el.classList.add('is-line-flash');
+              schedule(160, () => el.classList.remove('is-line-flash'));
+            }
+            el.style.transition = `stroke-dashoffset ${dur}ms ${DRAFT_EASE}, stroke 0.24s ease, filter 0.24s ease`;
+            el.style.strokeDashoffset = '0';
+          });
+        });
+      }
+
+      function flashDualColor(el, stepMs = 18, holdMs = 105) {
+        if (!el || prefersReducedMotion) return;
+        let charSpans = Array.from(el.querySelectorAll('.dd-char'));
+        if (!charSpans.length) {
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+          const textNodes = [];
+          let node;
+          while ((node = walker.nextNode())) {
+            if (node.nodeValue && node.nodeValue.trim()) textNodes.push(node);
+          }
+          textNodes.forEach((tn) => {
+            const frag = document.createDocumentFragment();
+            for (const ch of tn.nodeValue) {
+              const sp = document.createElement('span');
+              sp.className = 'dd-char';
+              sp.textContent = ch;
+              frag.appendChild(sp);
+              if (ch.trim()) charSpans.push(sp);
+            }
+            tn.parentNode.replaceChild(frag, tn);
+          });
+        } else {
+          charSpans.forEach((sp) => {
+            sp.classList.remove('is-flash', 'is-settled');
+          });
+        }
+        charSpans.forEach((sp, idx) => {
+          schedule(idx * stepMs, () => {
+            sp.classList.add('is-flash');
+            schedule(holdMs, () => {
+              sp.classList.remove('is-flash');
+              sp.classList.add('is-settled');
+            });
+          });
+        });
+      }
+
+      window.__G123_FLASH_TITLE__ = (el) => flashDualColor(el, 32, 130);
+
+      // Dual-color progressive light-up on section titles & roll-up numbers on #targets
+      const dualFlashTargets = [
+        document.querySelector('#research .gal-h2'),
+        document.querySelector('#targets .gal-h2'),
+        document.querySelector('#design-plates .method-title')
+      ].filter(Boolean);
+
+      // Finale Ending Page entrance + dual-color statement light-up
+      const finaleEnding = document.querySelector('.finale-ending');
+      const finaleStatement = document.getElementById('finaleStatement');
+      if (finaleEnding) {
+        if (prefersReducedMotion || !window.IntersectionObserver) {
+          finaleEnding.classList.add('is-inview');
+        } else {
+          const finaleObs = new IntersectionObserver(
+            (entries, obs) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  finaleEnding.classList.add('is-inview');
+                  if (finaleStatement) {
+                    setTimeout(() => flashDualColor(finaleStatement, 26, 130), 260);
+                  }
+                  obs.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.28 }
+          );
+          finaleObs.observe(finaleEnding);
+        }
+      }
+
+      if (dualFlashTargets.length && !prefersReducedMotion && window.IntersectionObserver) {
+        const titleFlashObs = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                flashDualColor(entry.target, 32, 130);
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.35 }
+        );
+        dualFlashTargets.forEach((el) => titleFlashObs.observe(el));
+      }
+
+      const targetCountEls = Array.from(document.querySelectorAll('#targets .target-count[data-count-to]'));
+      const targetsGridEl = document.querySelector('#targets .targets-grid');
+      if (targetCountEls.length && targetsGridEl && !prefersReducedMotion && window.IntersectionObserver) {
+        targetCountEls.forEach((el) => { el.textContent = '0'; });
+        const countObs = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              obs.unobserve(entry.target);
+              targetCountEls.forEach((el, idx) => {
+                const endVal = Number(el.dataset.countTo) || 0;
+                const dur = 860 + idx * 140;
+                const startT = performance.now() + idx * 90;
+                function stepCount(now) {
+                  if (now < startT) {
+                    requestAnimationFrame(stepCount);
+                    return;
+                  }
+                  const t = Math.min(1, (now - startT) / dur);
+                  const eased = 1 - Math.pow(1 - t, 3);
+                  el.textContent = String(Math.round(eased * endVal));
+                  if (t < 1) requestAnimationFrame(stepCount);
+                  else el.textContent = String(endVal);
+                }
+                requestAnimationFrame(stepCount);
+              });
+            });
+          },
+          { threshold: 0.25 }
+        );
+        countObs.observe(targetsGridEl);
+      }
+
+      function showText(key, stagger = 0) {
+        ddStage.querySelectorAll(`[data-text="${key}"]`).forEach((el, i) => {
+          schedule(i * stagger, () => {
+            el.classList.add('is-visible');
+            flashDualColor(el, 14, 95);
+          });
+        });
+      }
+
+      function showFill(key) {
+        ddStage.querySelectorAll(`[data-fill="${key}"]`).forEach((el) => el.classList.add('is-visible'));
+      }
+
+      function runDoubleDiamond() {
+        if (ddPlayed) return;
+        ddPlayed = true;
+
+        schedule(0, () => {
+          showText('title');
+          drawStep('grid-h', 900, 30);
+          drawStep('grid-v-outer', 780, 40);
+          drawStep('entry', 220);
+        });
+        schedule(60, () => {
+          drawStep('d1-outer', 950);
+          drawStep('d2-outer', 950);
+        });
+        schedule(160, () => {
+          showFill('d1');
+          showFill('d2');
+          drawStep('d1-center', 680);
+          drawStep('d2-center', 680);
+          drawStep('d1-inner', 720);
+          drawStep('d2-inner', 720);
+        });
+        schedule(280, () => {
+          drawStep('d1-bisector', 540);
+          drawStep('d2-bisector', 540);
+          drawStep('d1-s1', 520);
+          drawStep('d2-s1', 520);
+        });
+        schedule(340, () => {
+          drawStep('d1-s2', 480);
+          drawStep('d2-s2', 480);
+        });
+        schedule(400, () => {
+          drawStep('d1-s3', 420);
+          drawStep('d2-s3', 420);
+        });
+        schedule(860, () => drawStep('exit', 240));
+
+        schedule(120, () => showText('input'));
+        schedule(260, () => showText('p1-head', 40));
+        schedule(320, () => showText('p1-edge'));
+        schedule(380, () => showText('p1-inner', 40));
+        schedule(440, () => showText('p1-wing', 40));
+        schedule(500, () => showText('p1-list'));
+
+        schedule(380, () => showText('p2-head', 40));
+        schedule(440, () => showText('p2-edge'));
+        schedule(460, () => showText('p2-s1'));
+        schedule(510, () => showText('p2-s2'));
+        schedule(560, () => showText('p2-s3'));
+        schedule(610, () => showText('p2-s4'));
+        schedule(620, () => showText('p2-list'));
+
+        schedule(500, () => showText('p3-head', 40));
+        schedule(560, () => showText('p3-edge'));
+        schedule(620, () => showText('p3-inner', 40));
+        schedule(680, () => showText('p3-wing', 40));
+        schedule(720, () => showText('p3-list'));
+
+        schedule(620, () => showText('p4-head', 40));
+        schedule(680, () => showText('p4-edge'));
+        schedule(700, () => showText('p4-s1'));
+        schedule(750, () => showText('p4-s2'));
+        schedule(800, () => showText('p4-s3'));
+        schedule(850, () => showText('p4-s4'));
+        schedule(840, () => showText('p4-list'));
+        schedule(920, () => showText('output'));
+      }
+
+      const ddObs = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              runDoubleDiamond();
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+      ddObs.observe(ddViewport);
+
+      /* 10. Full-Screen Horizontal Scroll: G button Loop (amaterasu.ai style) */
+      (function initGButtonLoop() {
+        const loopSec = document.getElementById('gbutton-loop');
+        if (!loopSec) return;
+
+        const progressFill = document.getElementById('loopProgressFill');
+        const scenes = Array.from(loopSec.querySelectorAll('[data-loop-scene]'));
+        const copies = Array.from(loopSec.querySelectorAll('[data-loop-copy]'));
+        const tracks = [
+          document.getElementById('loopTrackBefore'),
+          document.getElementById('loopTrackAfter')
+        ].filter(Boolean);
+
+        let currentPhase = 0;
+        let scrollP = 0;
+        let smoothP = 0;
+        let driftPx = 0;
+        let lastTime = performance.now();
+
+        const trackMetrics = tracks.map((track) => {
+          const slots = Array.from(track.querySelectorAll('.loop-slot'));
+          slots.forEach((slot, i) => slot.style.setProperty('--slot-i', String(i)));
+          return {
+            el: track,
+            slots,
+            slotW: 320,
+            totalW: 1600
+          };
+        });
+
+        function measureTracks() {
+          const vw = window.innerWidth;
+          const orbW = Math.max(190, Math.min(268, vw * 0.174));
+          const gapW = Math.max(52, Math.min(96, vw * 0.052));
+          const slotW = orbW + gapW;
+          trackMetrics.forEach((m) => {
+            m.slotW = slotW;
+            m.totalW = slotW * m.slots.length;
+            m.slots.forEach((slot) => {
+              slot.style.width = `${slotW}px`;
+            });
+          });
+        }
+
+        function flashLoopStatement(phase) {
+          const panel = loopSec.querySelector(`[data-loop-copy="${phase}"] .loop-statement`);
+          if (panel) flashDualColor(panel, 16, 95);
+        }
+
+        function setPhase(phase) {
+          const changed = phase !== currentPhase;
+          if (!changed && scenes[phase] && scenes[phase].classList.contains('is-active')) return;
+          currentPhase = phase;
+          loopSec.dataset.loopPhase = String(phase);
+          scenes.forEach((el) => el.classList.toggle('is-active', Number(el.dataset.loopScene) === phase));
+          copies.forEach((el) => el.classList.toggle('is-active', Number(el.dataset.loopCopy) === phase));
+          if (changed && loopSec.classList.contains('is-entered')) {
+            flashLoopStatement(phase);
+          }
+        }
+
+        function updateScroll() {
+          const rect = loopSec.getBoundingClientRect();
+          if (!prefersReducedMotion) {
+            if (rect.top > window.innerHeight * 0.92 && loopSec.classList.contains('is-entered')) {
+              loopSec.classList.remove('is-entered');
+            } else if (rect.top <= window.innerHeight * 0.42 && rect.bottom > window.innerHeight * 0.25 && !loopSec.classList.contains('is-entered')) {
+              loopSec.classList.add('is-entered');
+              flashLoopStatement(currentPhase);
+            }
+          } else {
+            loopSec.classList.add('is-entered');
+          }
+          const runway = Math.max(1, loopSec.offsetHeight - window.innerHeight);
+          scrollP = Math.max(0, Math.min(1, -rect.top / runway));
+          if (progressFill) progressFill.style.transform = `scaleX(${scrollP.toFixed(4)})`;
+          setPhase(scrollP < 0.5 ? 0 : 1);
+        }
+
+        measureTracks();
+        updateScroll();
+        smoothP = scrollP;
+
+        if (window.ResizeObserver) {
+          new ResizeObserver(() => {
+            measureTracks();
+            updateScroll();
+          }).observe(loopSec);
+        } else {
+          window.addEventListener('resize', () => {
+            measureTracks();
+            updateScroll();
+          }, { passive: true });
+        }
+        window.addEventListener('scroll', updateScroll, { passive: true });
+
+        function tick(now) {
+          requestAnimationFrame(tick);
+          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+
+          const rect = loopSec.getBoundingClientRect();
+          if (rect.bottom < -160 || rect.top > window.innerHeight + 160) return;
+
+          smoothP += (scrollP - smoothP) * 0.12;
+          if (!prefersReducedMotion) {
+            driftPx += dt * 44;
+          }
+
+          const scrollShift = smoothP * 760;
+          const sharedOffset = driftPx + scrollShift;
+          trackMetrics.forEach((m) => {
+            const wrapSpan = m.totalW;
+            const leftPad = m.slotW * 0.85;
+            m.slots.forEach((slot, i) => {
+              let x = (i * m.slotW - sharedOffset) % wrapSpan;
+              if (x < -leftPad) x += wrapSpan;
+              if (x > wrapSpan - leftPad) x -= wrapSpan;
+              slot.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+            });
+          });
+        }
+
+        requestAnimationFrame(tick);
+      })();
+
+      /* 11. Askane Shared Cursor-Reactive Glass Sheen (.ask-push) */
+      document.querySelectorAll('.ask-push').forEach((card) => {
+        card.addEventListener('pointerenter', () => card.classList.add('is-hot'));
+        card.addEventListener('pointerleave', () => card.classList.remove('is-hot'));
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+          card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+        }, { passive: true });
+      });
+    })();
+  </script>
+  <script src="./assets/g123/bg-dot-field.js?v=2" defer></script>
+  <script src="./assets/vendor/three.min.js" defer></script>
+  <script src="./assets/vendor/GLTFLoader.js" defer></script>
+  <script src="./assets/g123/legacy-hole-3d.js?v=6" defer></script>
+  <script src="./assets/g123/product-hole-3d.js?v=14" defer></script>
+</body>
+</html>

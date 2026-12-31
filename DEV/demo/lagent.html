@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lagent Desktop · 下载 · G123 开发者中心</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Figma: node 2632:108416 — G123 platform-web 1440 */
+    :root {
+      --bg: #0a0a0b;
+      --bg-frame: #010101;
+      --bg-card: #111113;
+      --bg-card-hover: #161618;
+      --tab-active-bg: rgba(255, 255, 255, 0.12);
+      --tab-text-active: rgba(255, 255, 255, 0.8);
+      --tab-text: #f1f1f1;
+      --text-cta: #262626;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(227, 255, 52, 0.25);
+      --text: #f4f4f5;
+      --muted: #8e8e93;
+      --faint: #636366;
+      --footer-border: #222222;
+      --footer-text: rgba(255, 255, 255, 0.6);
+      --brand: #e3ff34;
+      --brand-hover: #ecff5c;
+      --brand-ink: #0a0a0b;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --r: 12px;
+      --r-lg: 14px;
+      --max: 920px;
+      --header-h: 72px;
+      --header-pad-x: 32px;
+      --footer-pad-x: 120px;
+      --footer-min-h: 138px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg-frame);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* —— Header：Figma 导航 72px · Tab 居中（left 50% + translate） —— */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-shrink: 0;
+      height: var(--header-h);
+      /* 与首页一致：首屏区域半透明，滚过首屏后 .is-solid 不透 */
+      background-color: rgba(1, 1, 1, 0.5);
+      transition: background-color 0.28s ease;
+    }
+
+    .site-header.is-solid {
+      background-color: var(--bg-frame);
+    }
+
+    .site-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(227, 255, 52, 0) 0%,
+        rgba(227, 255, 52, 0.12) 22%,
+        rgba(227, 255, 52, 0.57) 50%,
+        rgba(227, 255, 52, 0.12) 78%,
+        rgba(227, 255, 52, 0) 100%
+      );
+    }
+
+    .site-header__shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 var(--header-pad-x);
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .site-header__brand {
+      justify-self: start;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .site-header__logo-img {
+      display: block;
+      height: 28px;
+      width: auto;
+    }
+
+    .site-header__dev-icon {
+      display: block;
+      height: 27px;
+      width: auto;
+      max-width: min(101px, 46vw);
+    }
+
+    .site-header__tabs {
+      justify-self: center;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .site-header__tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 5px 16px;
+      border-radius: 24px;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 500;
+      color: var(--tab-text);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .site-header__tab:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* 选中：Figma 首页 — bg 12% 白，字 80% 白，Regular */
+    .site-header__tab.is-active {
+      background: var(--tab-active-bg);
+      color: var(--tab-text-active);
+      font-weight: 400;
+    }
+
+    /* Lagent 项在稿中为 16px 圆角 */
+    .site-header__tab.is-active.is-lagent {
+      border-radius: 16px;
+    }
+
+    .site-header__cta {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      min-width: 68px;
+      padding: 4px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      line-height: 20px;
+      font-weight: 600;
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", var(--font);
+      color: var(--text-cta);
+      background: var(--brand);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .site-header__cta:hover {
+      background: var(--brand-hover);
+    }
+
+    @media (max-width: 960px) {
+      .site-header__shell {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        row-gap: 16px;
+        height: auto;
+        padding-top: 12px;
+        padding-bottom: 14px;
+      }
+
+      .site-header {
+        height: auto;
+      }
+
+      .site-header__brand {
+        order: 1;
+      }
+
+      .site-header__cta {
+        order: 2;
+      }
+
+      .site-header__tabs {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+    }
+
+    /* —— Footer：与首页一致；需叠在 .bg 之上（fixed 全屏层 z-index:0） —— */
+    .site-footer {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      background: var(--bg-frame);
+      border-top: 1px solid var(--footer-border);
+    }
+
+    .site-footer__inner {
+      box-sizing: border-box;
+      max-width: 1440px;
+      margin: 0 auto;
+      min-height: var(--footer-min-h);
+      padding: 23px clamp(24px, 8.33vw, var(--footer-pad-x)) 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px 32px;
+    }
+
+    .site-footer__left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+      text-align: left;
+    }
+
+    .site-footer__logo {
+      display: block;
+      height: 28px;
+      width: auto;
+    }
+
+    .site-footer__copy {
+      margin: 0;
+      max-width: 420px;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--footer-text);
+    }
+
+    .site-footer__nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 24px;
+      padding-top: 5px;
+    }
+
+    .site-footer__nav a {
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--footer-text);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .site-footer__nav a:hover {
+      color: var(--brand);
+    }
+
+    @media (max-width: 640px) {
+      .site-footer__inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .site-footer__nav {
+        justify-content: flex-start;
+      }
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.014) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.014) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px;
+      background-position: -1px -1px, -1px -1px;
+    }
+
+    /* 顶部黄色弥散：单独层做呼吸 + 轻微漂移，避免牵动网格 */
+    .bg::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: min(72vh, 720px);
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 58% 48% at 50% 12%,
+        rgba(227, 255, 52, 0.13),
+        transparent 62%
+      );
+      transform-origin: 50% 0%;
+      animation: lagent-bg-glow 11s ease-in-out infinite;
+    }
+
+    @keyframes lagent-bg-glow {
+      0%,
+      100% {
+        opacity: 0.72;
+        transform: scale(1) translate(0, 0);
+      }
+      28% {
+        opacity: 0.98;
+        transform: scale(1.07) translate(1.5%, -6px);
+      }
+      55% {
+        opacity: 0.82;
+        transform: scale(1.03) translate(-1%, 4px);
+      }
+      78% {
+        opacity: 0.94;
+        transform: scale(1.05) translate(0.8%, -2px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg::before {
+        animation: none;
+        opacity: 0.88;
+        transform: none;
+      }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      flex: 1 0 auto;
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 24px 72px;
+    }
+
+    /* —— Lagent 页面主内容 Hero —— */
+    .hero {
+      text-align: center;
+      padding: 120px 0 0;
+      margin-bottom: 40px;
+      overflow: visible;
+    }
+
+    @keyframes hero-badge-in {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px 6px 12px;
+      margin-bottom: 24px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--brand);
+      border: 1px solid rgba(227, 255, 52, 0.45);
+      border-radius: 999px;
+      background: rgba(227, 255, 52, 0.06);
+      animation: hero-badge-in 0.65s ease 0.05s both;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand);
+      box-shadow: 0 0 10px rgba(227, 255, 52, 0.7);
+    }
+
+    @keyframes hero-title-enter {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes hero-title-float {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    @keyframes hero-title-gradient-drift {
+      0%,
+      100% {
+        background-position: 8% 45%;
+      }
+      50% {
+        background-position: 92% 55%;
+      }
+    }
+
+    /* 外层：保留垫高，避免大字号下延笔画被裁切 */
+    .hero-title-wrap {
+      overflow: visible;
+      margin: 0 auto 20px;
+      padding: 20px;
+      max-width: 100%;
+      animation: hero-title-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hero-title {
+      display: inline-block;
+      margin: 0;
+      padding: 0.06em 0.12em 0.16em;
+      font-family: "Plus Jakarta Sans", var(--font);
+      font-size: clamp(40px, 10.5vw, 100px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.22;
+      /* 第一版走向：亮黄为主 + 极轻层次，无橄榄/深绿收边 */
+      background: linear-gradient(
+        168deg,
+        #fffff4 0%,
+        #f2f8c8 14%,
+        #f5ff9e 30%,
+        #e3ff34 46%,
+        #ecff5c 64%,
+        #faffb0 100%
+      );
+      background-size: 220% 220%;
+      background-position: 8% 45%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      animation:
+        hero-title-float 5.8s ease-in-out 1s infinite,
+        hero-title-gradient-drift 14s ease-in-out 0.6s infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .badge {
+        animation: none;
+      }
+
+      .hero-title-wrap {
+        animation: none;
+      }
+
+      .hero-title {
+        animation: none !important;
+      }
+    }
+
+    .hero-desc {
+      margin: 0 auto 36px;
+      max-width: 36em;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .hero-desc br { display: none; }
+
+    @media (min-width: 640px) {
+      .hero-desc br { display: inline; }
+    }
+
+    .cta-main {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 28px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--brand-ink);
+      text-decoration: none;
+      background: var(--brand);
+      border: none;
+      border-radius: var(--r);
+      cursor: pointer;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+        0 0 32px rgba(227, 255, 52, 0.28),
+        0 12px 40px rgba(0, 0, 0, 0.35);
+      transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+
+    .cta-main:hover {
+      background: var(--brand-hover);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.18) inset,
+        0 0 48px rgba(227, 255, 52, 0.45),
+        0 16px 48px rgba(0, 0, 0, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .cta-main:active {
+      transform: translateY(0);
+    }
+
+    .cta-main svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .hero-alt {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--faint);
+    }
+
+    .hero-alt a {
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(142, 142, 147, 0.5);
+      transition: color 0.15s, text-decoration-color 0.15s;
+    }
+
+    .hero-alt a:hover {
+      color: var(--brand);
+      text-decoration-color: rgba(227, 255, 52, 0.6);
+    }
+
+    /* —— Feature cards —— */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 120px;
+    }
+
+    @media (max-width: 720px) {
+      .features {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feat-card {
+      padding: 22px 20px;
+      border-radius: var(--r-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 8px 32px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+
+    .feat-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(227, 255, 52, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .feat-card h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--brand);
+    }
+
+    .feat-card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* —— All platforms —— */
+    .plat-head {
+      margin-bottom: 18px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .plat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .plat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plat-card {
+      position: relative;
+      display: block;
+      padding: 32px 24px 28px;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      border-radius: var(--r-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 12px 40px rgba(0, 0, 0, 0.3);
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+
+    .plat-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(227, 255, 52, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 0 36px rgba(227, 255, 52, 0.06),
+        0 16px 48px rgba(0, 0, 0, 0.35);
+      transform: translateY(-3px);
+    }
+
+    .plat-rec {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--brand-ink);
+      background: var(--brand);
+      border-radius: 6px;
+    }
+
+    .plat-ico {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
+      color: var(--text);
+      opacity: 0.92;
+    }
+
+    .plat-ico svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .plat-card h4 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+
+    .plat-card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="site-header__shell">
+      <a class="site-header__brand" href="index.html#top">
+        <img class="site-header__logo-img" src="icon/LOGO.svg" alt="G123" width="80" height="28" decoding="async" />
+        <img class="site-header__dev-icon" src="icon/开发者icon.svg" alt="开发者中心" width="101" height="27" decoding="async" />
+      </a>
+      <nav class="site-header__tabs" aria-label="开发者中心">
+        <a class="site-header__tab" href="index.html#top">首页</a>
+        <a class="site-header__tab" href="https://g123.jp/?lang=zh-TW" target="_blank" rel="noopener noreferrer">G123</a>
+        <a class="site-header__tab" href="docs-getting-started.html">文档</a>
+        <a class="site-header__tab is-active is-lagent" href="lagent.html" aria-current="page">Lagent</a>
+      </nav>
+      <a class="site-header__cta" href="index.html#join">开始接入</a>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <div class="hero">
+      <div class="badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        AI 驱动自动化接入
+      </div>
+      <div class="hero-title-wrap">
+        <h1 class="hero-title">Lagent Desktop</h1>
+      </div>
+      <p class="hero-desc">
+        从代码分析到 SDK 注入，全流程 AI 自动化完成。<br />
+        下载桌面客户端，开启零摩擦接入体验。
+      </p>
+      <a class="cta-main" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12l7 7 7-7"/>
+        </svg>
+        下载 macOS (Apple Silicon) 版本
+      </a>
+      <p class="hero-alt">
+        其他平台：
+        <a href="#">macOS (Intel)</a>
+        ·
+        <a href="#">Windows</a>
+      </p>
+    </div>
+
+    <section class="features" aria-label="产品亮点">
+      <article class="feat-card">
+        <h3>AI 代码分析</h3>
+        <p>AI 智能体驱动的自动化 SDK 接入</p>
+      </article>
+      <article class="feat-card">
+        <h3>数周 -> 数小时</h3>
+        <p>大幅缩短游戏接入周期</p>
+      </article>
+      <article class="feat-card">
+        <h3>实时验证</h3>
+        <p>边接入边验证，确保集成结果正确</p>
+      </article>
+    </section>
+
+    <section aria-labelledby="plat-label">
+      <p class="plat-head" id="plat-label">全部平台</p>
+      <div class="plat-grid">
+        <a class="plat-card" href="#">
+          <span class="plat-rec">推荐</span>
+          <div class="plat-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          </div>
+          <h4>macOS</h4>
+          <p>Apple Silicon (M1/M2/M3/M4)</p>
+        </a>
+        <a class="plat-card" href="#">
+          <div class="plat-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          </div>
+          <h4>macOS</h4>
+          <p>Intel 处理器</p>
+        </a>
+        <a class="plat-card" href="#">
+          <div class="plat-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l7.5-1v7.2H3V5.5zm0 13.2l7.5 1v-7.2H3v6.2zm8.3 1.1L21 21v-8.5h-9.7v7.2zm0-15.1L21 3v8.5h-9.7V4.7z"/></svg>
+          </div>
+          <h4>Windows</h4>
+          <p>Windows 10+ (x64)</p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__left">
+        <img class="site-footer__logo" src="icon/LOGO.svg" alt="G123" width="80" height="28" decoding="async" />
+        <p class="site-footer__copy">© CTW Inc. All Rights Reserved. Nasdaq Listed.</p>
+      </div>
+      <nav class="site-footer__nav" aria-label="页脚">
+        <a href="index.html#games">G123 游戏</a>
+        <a href="#">关于</a>
+        <a href="#">条款</a>
+        <a href="#">隐私</a>
+      </nav>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var header = document.querySelector(".site-header");
+      var hero = document.querySelector(".wrap .hero");
+      if (!header || !hero) return;
+
+      function updateHeaderSolid() {
+        var rect = hero.getBoundingClientRect();
+        if (rect.bottom <= 0) {
+          header.classList.add("is-solid");
+        } else {
+          header.classList.remove("is-solid");
+        }
+      }
+
+      window.addEventListener("scroll", updateHeaderSolid, { passive: true });
+      window.addEventListener("resize", updateHeaderSolid);
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", updateHeaderSolid);
+      } else {
+        updateHeaderSolid();
+      }
+    })();
+  </script>
+</body>
+</html>
