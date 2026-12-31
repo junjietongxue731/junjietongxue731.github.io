@@ -4546,6 +4546,20 @@
     html.is-mobile-landscape .dev-cover-word-blur .pblur-layer {
       display: none !important;
     }
+
+    html.is-mobile-landscape #dCoverDandelionCanvas,
+    html.is-mobile-landscape #g123DotField {
+      display: none !important;
+    }
+
+    /* Keep only the active project slide in the GPU layer tree on mobile landscape */
+    html.is-mobile-landscape .work-slide {
+      display: none !important;
+    }
+
+    html.is-mobile-landscape .work-slide.is-active {
+      display: block !important;
+    }
   </style>
 </head>
 <body class="is-preloading">
@@ -4591,7 +4605,7 @@
         });
       });
 
-      const DESKTOP_W = 1120;
+      const DESKTOP_W = 980;
       function layoutLandscapeFrame() {
         const w = window.innerWidth || document.documentElement.clientWidth || 390;
         const h = window.innerHeight || document.documentElement.clientHeight || 844;
@@ -6051,7 +6065,7 @@
       // G123 Cover Interactive Dot Matrix (1:1 Askane Mouse-Swipe Ripple from g123-game.html, strictly behind phones)
       (() => {
         const dotCanvas = document.getElementById('g123DotField');
-        if (!dotCanvas) return;
+        if (!dotCanvas || isMobileLandscape) return;
         const ctx = dotCanvas.getContext('2d');
         if (!ctx) return;
 
@@ -6175,7 +6189,7 @@
       })();
       let tickDCoverDandelions = null;
       const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (dDandelionCanvas && dCoverStage && !prefersReducedMotion) {
+      if (dDandelionCanvas && dCoverStage && !prefersReducedMotion && !isMobileLandscape) {
         const dCtx = dDandelionCanvas.getContext('2d');
         const dSeedImg = new Image();
         dSeedImg.src = './D/%E8%92%B2%E5%85%AC%E8%8B%B1.webp?v=1';
@@ -6252,8 +6266,8 @@
         }
         clearTimeout(underClearTimer);
 
-        // Keep previous project solid underneath while switching project -> project (zero blue bleed-through!)
-        if (prevIdx >= 0 && nextIdx >= 0) {
+        // Keep previous project solid underneath while switching project -> project (skip on mobile landscape to prevent GPU OOM)
+        if (!isMobileLandscape && prevIdx >= 0 && nextIdx >= 0) {
           underSlide = prevIdx;
           underClearTimer = setTimeout(() => {
             if (underSlide === prevIdx && committedSlide !== prevIdx) {
@@ -7219,7 +7233,8 @@
         bindCursorTarget(lensCenterpiece);
       }
 
-      if (floatPhotoStage) {
+      function mountFloatPhotos() {
+        if (!floatPhotoStage || floatPhotoNodes.length) return;
         PHOTOGRAPHY_ITEMS.forEach((item) => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -7242,7 +7257,7 @@
 
           btn.innerHTML = `
             <div class="float-photo__frame">
-              <img class="float-photo__img" src="${item.src}" alt="${item.title}" loading="lazy" />
+              <img class="float-photo__img" src="${item.src}" alt="${item.title}" loading="lazy" decoding="async" />
             </div>
           `;
 
@@ -7251,6 +7266,20 @@
           floatPhotoStage.appendChild(btn);
         });
         floatPhotoNodes = [...floatPhotoStage.querySelectorAll('.float-photo')];
+      }
+
+      if (floatPhotoStage) {
+        if (isMobileLandscape && typeof IntersectionObserver !== 'undefined' && lensBridgeSection) {
+          const photoObs = new IntersectionObserver((entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              mountFloatPhotos();
+              photoObs.disconnect();
+            }
+          }, { rootMargin: '600px 0px' });
+          photoObs.observe(lensBridgeSection);
+        } else {
+          mountFloatPhotos();
+        }
       }
 
       function renderPhotoLightbox() {
