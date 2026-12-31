@@ -4573,79 +4573,105 @@
     html.is-mobile-landscape .lens-z-layer {
       filter: none !important;
     }
+
+    /* Native mobile portrait rotate-to-landscape prompt (zero rotated iframe overhead) */
+    .rotate-hint-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 32px;
+      background: radial-gradient(circle at 50% 35%, #0c2d4a 0%, #061b2e 78%);
+      color: #f4f7fb;
+      text-align: center;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+    }
+    .rotate-hint-overlay.is-visible {
+      display: flex;
+    }
+    .rotate-hint-icon {
+      width: 52px;
+      height: 52px;
+      color: rgba(255, 255, 255, 0.9);
+      animation: rotateHintTilt 2.4s ease-in-out infinite;
+    }
+    @keyframes rotateHintTilt {
+      0%, 18%   { transform: rotate(0deg); }
+      48%, 72%  { transform: rotate(-90deg); }
+      92%, 100% { transform: rotate(0deg); }
+    }
+    .rotate-hint-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .rotate-hint-desc {
+      margin: -10px 0 6px;
+      font-size: 13px;
+      color: rgba(244, 247, 251, 0.62);
+    }
+    .rotate-hint-skip {
+      margin-top: 8px;
+      padding: 10px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 13px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="is-preloading">
   <script>
     (() => {
-      const params = new URLSearchParams(window.location.search);
-      const isInnerFrame = params.get('__fl') === '1' || window.self !== window.top;
-      if (isInnerFrame) {
-        if (params.get('__fl') === '1') {
-          window.__IS_MOBILE_LANDSCAPE__ = true;
-          document.documentElement.classList.add('is-mobile-landscape');
-        }
-        return;
-      }
-
       const vw = window.innerWidth || document.documentElement.clientWidth || 1440;
       const vh = window.innerHeight || document.documentElement.clientHeight || 900;
-      if (Math.min(vw, vh) > 540) return;
+      const isPhone = Math.min(vw, vh) <= 540 || /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent || '');
+      if (!isPhone) return;
 
-      window.__IS_LANDSCAPE_SHELL__ = true;
-      window.__SKIP_PRELOADER__ = true;
-      document.documentElement.classList.add('is-landscape-shell');
-      document.body.classList.remove('is-preloading');
+      // Enable lightweight iOS GPU-safe mode directly on native viewport (no rotated iframe shell)
+      window.__IS_MOBILE_LANDSCAPE__ = true;
+      document.documentElement.classList.add('is-mobile-landscape');
 
-      const shell = document.createElement('div');
-      shell.id = 'landscapeShell';
-      const frame = document.createElement('iframe');
-      frame.id = 'landscapeStageFrame';
-      frame.title = document.title || 'Portfolio Landscape View';
-      frame.setAttribute('allowfullscreen', '');
+      const overlay = document.createElement('div');
+      overlay.className = 'rotate-hint-overlay';
+      overlay.id = 'rotateHintOverlay';
+      overlay.innerHTML = `
+        <svg class="rotate-hint-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="14" y="6" width="20" height="36" rx="4"></rect>
+          <line x1="22" y1="36" x2="26" y2="36"></line>
+        </svg>
+        <p class="rotate-hint-title">横屏浏览以获得完整体验</p>
+        <p class="rotate-hint-desc">请关闭竖屏锁定并横向持握手机</p>
+        <button type="button" class="rotate-hint-skip" id="rotateHintSkip">继续竖屏浏览</button>
+      `;
+      document.body.appendChild(overlay);
 
-      const nextUrl = new URL(window.location.href);
-      nextUrl.searchParams.set('__fl', '1');
-      frame.src = nextUrl.toString();
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem('skipRotateHint') === '1'; } catch {}
 
-      shell.appendChild(frame);
-      document.body.appendChild(shell);
-
-      // Remove duplicated hidden DOM inside outer shell so iOS doesn't decode two copies of all images
-      document.addEventListener('DOMContentLoaded', () => {
-        [...document.body.children].forEach((el) => {
-          if (el.id !== 'landscapeShell') el.remove();
-        });
-      });
-
-      const DESKTOP_W = 980;
-      function layoutLandscapeFrame() {
-        const w = window.innerWidth || document.documentElement.clientWidth || 390;
-        const h = window.innerHeight || document.documentElement.clientHeight || 844;
-        const isPortrait = h > w;
-        const longSide = Math.max(w, h);
-        const shortSide = Math.min(w, h);
-        const scale = longSide / DESKTOP_W;
-        const frameH = Math.ceil(shortSide / scale);
-        frame.style.width = `${DESKTOP_W}px`;
-        frame.style.height = `${frameH}px`;
-        frame.style.transform = isPortrait
-          ? `translate(-50%, -50%) rotate(90deg) scale(${scale.toFixed(6)})`
-          : `translate(-50%, -50%) scale(${scale.toFixed(6)})`;
+      function syncRotateHint() {
+        const w = window.innerWidth || document.documentElement.clientWidth;
+        const h = window.innerHeight || document.documentElement.clientHeight;
+        const show = !dismissed && h > w;
+        overlay.classList.toggle('is-visible', show);
       }
 
-      layoutLandscapeFrame();
-      window.addEventListener('resize', layoutLandscapeFrame);
-      window.addEventListener('orientationchange', () => setTimeout(layoutLandscapeFrame, 60));
+      overlay.querySelector('#rotateHintSkip').addEventListener('click', () => {
+        dismissed = true;
+        try { sessionStorage.setItem('skipRotateHint', '1'); } catch {}
+        overlay.classList.remove('is-visible');
+      });
 
-      // Attempt native orientation lock silently on supported browsers after user gesture
-      window.addEventListener('pointerdown', () => {
-        try {
-          if (screen.orientation && typeof screen.orientation.lock === 'function') {
-            screen.orientation.lock('landscape').catch(() => {});
-          }
-        } catch {}
-      }, { once: true, passive: true });
+      syncRotateHint();
+      window.addEventListener('resize', syncRotateHint, { passive: true });
+      window.addEventListener('orientationchange', () => setTimeout(syncRotateHint, 80), { passive: true });
     })();
   </script>
   <script>
