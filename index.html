@@ -4658,7 +4658,6 @@
       width: 52px;
       height: 52px;
       color: rgba(255, 255, 255, 0.9);
-      animation: rotateHintTilt 2.4s ease-in-out infinite;
     }
     @keyframes rotateHintTilt {
       0%, 18%   { transform: rotate(0deg); }
@@ -4705,12 +4704,13 @@
       overlay.id = 'rotateHintOverlay';
       overlay.innerHTML = `
         <svg class="rotate-hint-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="14" y="6" width="20" height="36" rx="4"></rect>
-          <line x1="22" y1="36" x2="26" y2="36"></line>
+          <rect x="6" y="10" width="36" height="24" rx="3"></rect>
+          <line x1="18" y1="39" x2="30" y2="39"></line>
+          <line x1="24" y1="34" x2="24" y2="39"></line>
         </svg>
-        <p class="rotate-hint-title">横屏浏览以获得完整体验</p>
-        <p class="rotate-hint-desc">请关闭竖屏锁定并横向持握手机</p>
-        <button type="button" class="rotate-hint-skip" id="rotateHintSkip">继续竖屏浏览</button>
+        <p class="rotate-hint-title">建议使用电脑端访问</p>
+        <p class="rotate-hint-desc">以获得最佳交互动效与完整作品体验，手机端请横屏浏览</p>
+        <button type="button" class="rotate-hint-skip" id="rotateHintSkip">继续浏览</button>
       `;
       document.body.appendChild(overlay);
 
@@ -4728,6 +4728,11 @@
         dismissed = true;
         try { sessionStorage.setItem('skipRotateHint', '1'); } catch {}
         overlay.classList.remove('is-visible');
+        try {
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch {}
       });
 
       syncRotateHint();
@@ -5185,27 +5190,7 @@
               </div>
               <div class="dev-cover-monitor-wrap">
                 <div class="dev-cover-monitor-bg" aria-hidden="true">
-                  <img src="./DEV/assets/hero/屏幕截图.webp" alt="G123 Developer Portal 3D 展示" />
-                </div>
-                <div class="dev-cover-screen-slot" id="devCoverScreenSlot">
-                  <div class="dev-cover-live-browser" id="devCoverLiveBrowser">
-                    <div class="dev-cover-chrome" aria-hidden="true">
-                      <div class="dev-cover-chrome-left">
-                        <span class="dev-cover-dot dev-cover-dot--red"></span>
-                        <span class="dev-cover-dot dev-cover-dot--yellow"></span>
-                        <span class="dev-cover-dot dev-cover-dot--green"></span>
-                      </div>
-                      <div class="dev-cover-url">G123 Developer.JP</div>
-                      <div></div>
-                    </div>
-                    <img
-                      class="dev-cover-iframe"
-                      src="./assets/covers/dev-cover-preview.webp"
-                      alt="G123 Developer Portal 实景预览"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
+                  <img src="./DEV/assets/hero/monitor-baked.webp" alt="G123 Developer Portal 3D 展示" loading="lazy" decoding="async" />
                 </div>
               </div>
             </div>
