@@ -4560,6 +4560,19 @@
     html.is-mobile-landscape .work-slide.is-active {
       display: block !important;
     }
+
+    html.is-mobile-landscape .custom-cursor,
+    html.is-mobile-landscape .cursor-ring,
+    html.is-mobile-landscape #customCursor {
+      display: none !important;
+    }
+
+    html.is-mobile-landscape .lens-centerpiece,
+    html.is-mobile-landscape .lens-centerpiece__frame,
+    html.is-mobile-landscape .float-photo__frame,
+    html.is-mobile-landscape .lens-z-layer {
+      filter: none !important;
+    }
   </style>
 </head>
 <body class="is-preloading">
@@ -5734,6 +5747,10 @@
       ];
 
       const isMobileLandscape = Boolean(window.__IS_MOBILE_LANDSCAPE__);
+      const isTouchMobile =
+        isMobileLandscape ||
+        (window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches) ||
+        /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 
       // =========================================================
       // 1.5 LIVE WEBGL BREATHING FLUID GRADIENT SHADER (AMATERASU STYLE)
@@ -5742,7 +5759,7 @@
       let glState = null;
 
       (function initAmbientWebGL() {
-        if (isMobileLandscape || !webglCanvas) { document.body.classList.add('no-webgl'); return; }
+        if (isTouchMobile || !webglCanvas) { document.body.classList.add('no-webgl'); return; }
         const gl = webglCanvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
         if (!gl) { document.body.classList.add('no-webgl'); return; }
 
@@ -6065,7 +6082,7 @@
       // G123 Cover Interactive Dot Matrix (1:1 Askane Mouse-Swipe Ripple from g123-game.html, strictly behind phones)
       (() => {
         const dotCanvas = document.getElementById('g123DotField');
-        if (!dotCanvas || isMobileLandscape) return;
+        if (!dotCanvas || isTouchMobile) return;
         const ctx = dotCanvas.getContext('2d');
         if (!ctx) return;
 
@@ -6189,7 +6206,7 @@
       })();
       let tickDCoverDandelions = null;
       const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (dDandelionCanvas && dCoverStage && !prefersReducedMotion && !isMobileLandscape) {
+      if (dDandelionCanvas && dCoverStage && !prefersReducedMotion && !isTouchMobile) {
         const dCtx = dDandelionCanvas.getContext('2d');
         const dSeedImg = new Image();
         dSeedImg.src = './D/%E8%92%B2%E5%85%AC%E8%8B%B1.webp?v=1';
@@ -6374,33 +6391,35 @@
       let curMood = 0;
       let portalHeaderIsLight = false;
 
-      window.addEventListener('pointermove', (e) => {
-        const uvx = clamp(e.clientX / window.innerWidth, 0, 1);
-        const uvy = clamp(e.clientY / window.innerHeight, 0, 1);
-        if (lastClientX !== null) {
-          const dist = Math.hypot(e.clientX - lastClientX, e.clientY - lastClientY);
-          targetMouseVel = Math.min(1, targetMouseVel + dist / 180);
-        }
-        lastClientX = e.clientX;
-        lastClientY = e.clientY;
-        targetUvX = uvx;
-        targetUvY = uvy;
-        targetNormX = clamp(uvx * 2 - 1, -1, 1);
-        targetNormY = clamp(uvy * 2 - 1, -1, 1);
-        targetX = 56 + uvx * 28;
-        targetY = 26 + uvy * 28;
-        const deg = 114 + uvx * 24;
-        root.style.setProperty('--app-deg', `${deg.toFixed(1)}deg`);
-      }, { passive: true });
+      if (!isTouchMobile) {
+        window.addEventListener('pointermove', (e) => {
+          const uvx = clamp(e.clientX / window.innerWidth, 0, 1);
+          const uvy = clamp(e.clientY / window.innerHeight, 0, 1);
+          if (lastClientX !== null) {
+            const dist = Math.hypot(e.clientX - lastClientX, e.clientY - lastClientY);
+            targetMouseVel = Math.min(1, targetMouseVel + dist / 180);
+          }
+          lastClientX = e.clientX;
+          lastClientY = e.clientY;
+          targetUvX = uvx;
+          targetUvY = uvy;
+          targetNormX = clamp(uvx * 2 - 1, -1, 1);
+          targetNormY = clamp(uvy * 2 - 1, -1, 1);
+          targetX = 56 + uvx * 28;
+          targetY = 26 + uvy * 28;
+          const deg = 114 + uvx * 24;
+          root.style.setProperty('--app-deg', `${deg.toFixed(1)}deg`);
+        }, { passive: true });
 
-      document.addEventListener('mouseleave', () => {
-        targetNormX = 0;
-        targetNormY = 0;
-        targetUvX = 0.72;
-        targetUvY = 0.66;
-        lastClientX = null;
-        lastClientY = null;
-      });
+        document.addEventListener('mouseleave', () => {
+          targetNormX = 0;
+          targetNormY = 0;
+          targetUvX = 0.72;
+          targetUvY = 0.66;
+          lastClientX = null;
+          lastClientY = null;
+        });
+      }
 
       function animateScene(now) {
         const t = (now || 0) * 0.001;
@@ -6858,38 +6877,42 @@
       requestAnimationFrame(animateScene);
 
       // =========================================================
-      // 3. CUSTOM RING CURSOR
+      // 3. CUSTOM RING CURSOR (Desktop pointer devices only)
       // =========================================================
       const cursor = document.getElementById('customCursor');
       const cursorLabel = document.getElementById('cursorLabel');
       let mx = -100, my = -100, cx = -100, cy = -100;
 
-      window.addEventListener('pointermove', (e) => {
-        mx = e.clientX;
-        my = e.clientY;
-        cursor.classList.add('is-visible');
-      }, { passive: true });
+      if (!isTouchMobile && cursor) {
+        window.addEventListener('pointermove', (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+          cursor.classList.add('is-visible');
+        }, { passive: true });
 
-      document.addEventListener('mouseleave', () => cursor.classList.remove('is-visible'));
+        document.addEventListener('mouseleave', () => cursor.classList.remove('is-visible'));
 
-      function animateCursor() {
-        cx += (mx - cx) * 0.16;
-        cy += (my - cy) * 0.16;
-        cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`;
+        function animateCursor() {
+          cx += (mx - cx) * 0.16;
+          cy += (my - cy) * 0.16;
+          cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`;
+          requestAnimationFrame(animateCursor);
+        }
         requestAnimationFrame(animateCursor);
-      }
-      requestAnimationFrame(animateCursor);
 
-      document.querySelectorAll('[data-cursor]').forEach((el) => {
-        el.addEventListener('mouseenter', () => {
-          cursor.classList.add('is-hovering');
-          cursorLabel.textContent = el.dataset.cursor || '';
+        document.querySelectorAll('[data-cursor]').forEach((el) => {
+          el.addEventListener('mouseenter', () => {
+            cursor.classList.add('is-hovering');
+            cursorLabel.textContent = el.dataset.cursor || '';
+          });
+          el.addEventListener('mouseleave', () => {
+            cursor.classList.remove('is-hovering');
+            cursorLabel.textContent = '';
+          });
         });
-        el.addEventListener('mouseleave', () => {
-          cursor.classList.remove('is-hovering');
-          cursorLabel.textContent = '';
-        });
-      });
+      } else if (cursor) {
+        cursor.style.display = 'none';
+      }
 
       // =========================================================
       // 4. SCROLL PROGRESS + HEADER DARK/LIGHT THEME SWITCHING
