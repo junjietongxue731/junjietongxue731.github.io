@@ -4533,6 +4533,19 @@
     html.is-mobile-landscape .dev-cover-screen-slot {
       display: none !important;
     }
+
+    html.is-mobile-landscape .dev-cover-word-sharp,
+    html.is-mobile-landscape .dev-cover-word-blur,
+    html.is-mobile-landscape .dev-cover-word-blur .pblur-base,
+    html.is-mobile-landscape .dev-cover-watermark img {
+      filter: none !important;
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+    }
+
+    html.is-mobile-landscape .dev-cover-word-blur .pblur-layer {
+      display: none !important;
+    }
   </style>
 </head>
 <body class="is-preloading">
@@ -4570,6 +4583,13 @@
 
       shell.appendChild(frame);
       document.body.appendChild(shell);
+
+      // Remove duplicated hidden DOM inside outer shell so iOS doesn't decode two copies of all images
+      document.addEventListener('DOMContentLoaded', () => {
+        [...document.body.children].forEach((el) => {
+          if (el.id !== 'landscapeShell') el.remove();
+        });
+      });
 
       const DESKTOP_W = 1120;
       function layoutLandscapeFrame() {
@@ -5024,8 +5044,8 @@
               <div class="dev-cover-ambient" aria-hidden="true">
                 <div class="dev-cover-white-glow dev-cover-white-glow--top"></div>
                 <div class="dev-cover-white-glow dev-cover-white-glow--stage"></div>
-                <div class="dev-cover-light-1"><img src="./DEV/assets/hero/light-1.svg" alt="" /></div>
-                <div class="dev-cover-light-2"><img src="./DEV/assets/hero/light-2.svg" alt="" /></div>
+                <div class="dev-cover-light-1"><img src="./DEV/assets/hero/light-1.webp" alt="" loading="lazy" decoding="async" /></div>
+                <div class="dev-cover-light-2"><img src="./DEV/assets/hero/light-2.webp" alt="" loading="lazy" decoding="async" /></div>
               </div>
               <div class="dev-cover-watermark" aria-hidden="true">
                 <img src="./DEV/assets/hero/icon-g123.svg" alt="" />
