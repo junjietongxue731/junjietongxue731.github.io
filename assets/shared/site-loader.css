@@ -1,8 +1,11 @@
-/* Amaterasu-inspired Abyss Blue Loading Screen (Shared across portfolio case pages) */
+/* Amaterasu-extracted Single-Ring Rhythmic Loading Screen
+   - Only 1 crisp ~1px white center circle (no outer mandala, no gray track, never splits)
+   - Continuous rhythmic rotation (base glide + power2.inOut surge, never stops)
+   - Does NOT force height:100% on html/body so sticky 3D phone stages measure accurately */
+
 html.is-site-loading,
 html.is-site-loading body {
   overflow: hidden !important;
-  height: 100% !important;
   overscroll-behavior: none;
 }
 
@@ -13,12 +16,14 @@ html.is-site-loading body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(circle at 52% 44%, rgba(44, 96, 152, 0.52) 0%, rgba(24, 57, 105, 0.72) 38%, rgba(10, 21, 78, 0.96) 76%, #050d34 100%);
-  background-color: #050d34;
+  background-color: #183969;
+  color: #ffffff;
+  overflow: hidden;
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.82s cubic-bezier(0.45, 0, 0.55, 1),
+    visibility 0.82s cubic-bezier(0.45, 0, 0.55, 1);
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
@@ -30,34 +35,35 @@ html.is-site-loading body {
   pointer-events: none;
 }
 
-.site-loader__aura {
+/* Atmospheric diagonal silk blue gradient matching Amaterasu WebGL palette */
+.site-loader__bg {
   position: absolute;
-  width: min(74vw, 640px);
-  height: min(74vw, 640px);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(117, 205, 214, 0.24) 0%, rgba(144, 211, 238, 0.08) 42%, rgba(5, 13, 52, 0) 72%);
+  inset: -16%;
   pointer-events: none;
-  animation: siteLoaderBreath 4.2s ease-in-out infinite;
+  background:
+    radial-gradient(ellipse 66% 52% at 20% 16%, rgba(117, 205, 214, 0.68) 0%, rgba(117, 205, 214, 0) 64%),
+    radial-gradient(ellipse 58% 46% at 68% 50%, rgba(49, 160, 188, 0.44) 0%, rgba(24, 57, 105, 0) 66%),
+    radial-gradient(ellipse 60% 54% at 88% 12%, rgba(8, 22, 72, 0.92) 0%, rgba(8, 22, 72, 0) 66%),
+    radial-gradient(ellipse 74% 54% at 78% 92%, rgba(3, 12, 46, 0.96) 0%, rgba(3, 12, 46, 0) 68%),
+    linear-gradient(135deg, #4e93b0 0%, #245785 38%, #183969 64%, #06133f 100%);
+  animation: siteLoaderSilkDrift 12s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
-@keyframes siteLoaderBreath {
-  0%, 100% { transform: scale(0.94); opacity: 0.78; }
-  50%      { transform: scale(1.06); opacity: 1; }
+@keyframes siteLoaderSilkDrift {
+  0%   { transform: translate3d(-2%, -1.5%, 0) scale(1.02); }
+  100% { transform: translate3d(2%, 2%, 0) scale(1.06); }
 }
 
-.site-loader__core {
+/* Single center ring stage */
+.site-loader__center {
   position: relative;
-  width: clamp(168px, 22vw, 228px);
-  height: clamp(168px, 22vw, 228px);
+  z-index: 2;
+  width: clamp(196px, 16.875vw, 248px);
+  height: clamp(196px, 16.875vw, 248px);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
-}
-
-.site-loader.is-leaving .site-loader__core {
-  transform: scale(1.08);
-  opacity: 0;
 }
 
 .site-loader__ring {
@@ -65,70 +71,64 @@ html.is-site-loading body {
   inset: 0;
   width: 100%;
   height: 100%;
-  transform: rotate(-90deg);
-}
-
-.site-loader__ring-track {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.12);
-  stroke-width: 1;
-}
-
-.site-loader__ring-progress {
-  fill: none;
-  stroke: url(#siteLoaderGrad);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.14s linear;
-}
-
-.site-loader__orbit {
-  position: absolute;
-  inset: -14px;
-  border-radius: 50%;
-  border: 1px solid rgba(144, 211, 238, 0.12);
-  animation: siteLoaderSpin 14s linear infinite;
-  pointer-events: none;
-}
-
-.site-loader__orbit::after {
-  content: '';
-  position: absolute;
-  top: -2.5px;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 50%;
-  background: #90d3ee;
-  box-shadow: 0 0 12px rgba(144, 211, 238, 0.9);
-}
-
-@keyframes siteLoaderSpin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
-.site-loader__percent {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: baseline;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
   color: #ffffff;
+  overflow: visible;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, filter;
+}
+
+/* No non-scaling-stroke so pathLength="1000" is 100% exact at every viewport width (never splits into 2 segments) */
+.site-loader__ring-circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.05;
+  stroke-linecap: round;
+}
+
+/* Exact Amaterasu exit: circle contracts + blurs + fades */
+.site-loader.is-leaving .site-loader__ring {
+  opacity: 0 !important;
+  filter: blur(3px);
+  transition:
+    opacity 0.72s cubic-bezier(0.45, 0, 0.55, 1),
+    filter 0.72s cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+/* Center label matching SCROLL TO EXPLORE (11px, 0.16em uppercase) */
+.site-loader__label {
+  position: relative;
+  z-index: 3;
+  font-family: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
   line-height: 1;
+  white-space: nowrap;
+  animation: siteLoaderLabelIn 0.65s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+  transition:
+    opacity 0.62s cubic-bezier(0.45, 0, 0.55, 1),
+    filter 0.62s cubic-bezier(0.45, 0, 0.55, 1),
+    transform 0.62s cubic-bezier(0.45, 0, 0.55, 1);
 }
 
-.site-loader__num {
-  font-size: clamp(38px, 5vw, 54px);
-  font-weight: 200;
+.site-loader.is-leaving .site-loader__label {
+  opacity: 0;
+  filter: blur(3px);
+  transform: scale(0.92);
 }
 
-.site-loader__unit {
-  font-size: clamp(14px, 1.8vw, 18px);
-  font-weight: 300;
-  color: rgba(144, 211, 238, 0.84);
-  margin-left: 3px;
+@keyframes siteLoaderLabelIn {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
 }

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>G123 Game Platform Redesign — 作品集详情</title>
   <link rel="icon" type="image/png" sizes="256x256" href="./favicon.png?v=1" />
+  <link rel="preload" as="image" href="./assets/g123/case/legacy-home.webp" />
   <link rel="preconnect" href="https://fonts.loli.net" />
   <link rel="preconnect" href="https://gstatic.loli.net" crossorigin />
   <link
@@ -3804,17 +3805,19 @@
       .dd-edge-label--converge { transform: rotate(45deg) !important; }
     }
   </style>
-  <link rel="stylesheet" href="./assets/shared/site-loader.css?v=1" />
+  <link rel="stylesheet" href="./assets/shared/site-loader.css?v=4" />
   <script>
     window.__SITE_LOADER_CONFIG__ = {
-      videos: ['#heroBgIntroVideo', '#heroBgVideo'],
-      waitForReadyClass: ['#legacyHoleCanvas', '#productHoleCanvas'],
+      cacheKey: 'g123-game-v4',
+      videos: ['#heroBgIntroVideo'],
+      images: ['./assets/g123/case/legacy-home.webp'],
+      waitForReadyClass: ['#legacyHoleCanvas'],
       replayIntroVideo: '#heroBgIntroVideo',
-      maxWaitMs: 7500,
-      minShowMs: 560
+      maxWaitMs: 4800,
+      minShowMs: 260
     };
   </script>
-  <script src="./assets/shared/site-loader.js?v=1"></script>
+  <script src="./assets/shared/site-loader.js?v=4"></script>
 </head>
 <body>
   <canvas id="bgDotField" aria-hidden="true"></canvas>
@@ -3889,7 +3892,7 @@
           src="./hero%20bg.mp4"
           muted
           playsinline
-          preload="auto"
+          preload="metadata"
           aria-hidden="true"
         ></video>
         <video
@@ -4722,7 +4725,7 @@
             <iframe
               id="g123LiveFrame"
               class="product-live-iframe"
-              src="./assets/g123/mobile/index.html?embed=1&v=31"
+              src="./assets/g123/mobile/index.html?embed=1&v=32"
               title="G123 Mobile 新版交互原型"
               loading="eager"
             ></iframe>
@@ -5059,28 +5062,28 @@
             <div class="vip-morph-grid" id="vipMorphGrid">
               <div class="vip-morph-item" data-vip-slot="0">
                 <div class="vip-morph-card">
-                  <img src="./assets/g123/case/vip-r2.webp" alt="R1 至 R4 级用户勋章 R2" loading="eager" data-zoom />
+                  <img src="./assets/g123/case/vip-r2.webp" alt="R1 至 R4 级用户勋章 R2" fetchpriority="low" decoding="async" data-zoom />
                 </div>
                 <div class="vip-morph-label"><strong>R1 – R4</strong></div>
               </div>
 
               <div class="vip-morph-item" data-vip-slot="1">
                 <div class="vip-morph-card">
-                  <img src="./assets/g123/case/vip-r5.webp" alt="R5 至 R9 级用户勋章 R5" loading="eager" data-zoom />
+                  <img src="./assets/g123/case/vip-r5.webp" alt="R5 至 R9 级用户勋章 R5" fetchpriority="low" decoding="async" data-zoom />
                 </div>
                 <div class="vip-morph-label"><strong>R5 – R9</strong></div>
               </div>
 
               <div class="vip-morph-item" data-vip-slot="2" id="vipMorphR10Item">
                 <div class="vip-morph-card" id="vipMorphR10Card">
-                  <img src="./assets/g123/case/vip-r10.webp" alt="R10 至 R14 级用户勋章 R10" loading="eager" data-zoom />
+                  <img src="./assets/g123/case/vip-r10.webp" alt="R10 至 R14 级用户勋章 R10" fetchpriority="low" decoding="async" data-zoom />
                 </div>
                 <div class="vip-morph-label"><strong>R10 – R14</strong></div>
               </div>
 
               <div class="vip-morph-item" data-vip-slot="3">
                 <div class="vip-morph-card">
-                  <img src="./assets/g123/case/vip-r15.webp" alt="R15 级及以上用户勋章 R15" loading="eager" data-zoom />
+                  <img src="./assets/g123/case/vip-r15.webp" alt="R15 级及以上用户勋章 R15" fetchpriority="low" decoding="async" data-zoom />
                 </div>
                 <div class="vip-morph-label"><strong>R15+</strong></div>
               </div>
@@ -5383,7 +5386,21 @@
         } else {
           video.addEventListener('loadedmetadata', onMetaReady, { once: true });
         }
-        video.load();
+        // Defer full scroll-video buffering until intro video has buffered so Hero + Phone #1 finish fastest
+        const startScrollVideoBuffer = () => {
+          if (video.preload !== 'auto') {
+            video.preload = 'auto';
+            if (video.readyState < 2) {
+              try { video.load(); } catch (_) {}
+            }
+          }
+        };
+        if (introVideo && introVideo.readyState < 3) {
+          introVideo.addEventListener('canplay', startScrollVideoBuffer, { once: true });
+          setTimeout(startScrollVideoBuffer, 1600);
+        } else {
+          startScrollVideoBuffer();
+        }
 
         window.addEventListener('scroll', computeProgress, { passive: true });
         window.addEventListener('resize', computeProgress, { passive: true });
@@ -5851,7 +5868,7 @@
   <script src="./assets/g123/bg-dot-field.js?v=2" defer></script>
   <script src="./assets/vendor/three.min.js" defer></script>
   <script src="./assets/vendor/GLTFLoader.js" defer></script>
-  <script src="./assets/g123/legacy-hole-3d.js?v=6" defer></script>
+  <script src="./assets/g123/legacy-hole-3d.js?v=8" defer></script>
   <script src="./assets/g123/product-hole-3d.js?v=14" defer></script>
 </body>
 </html>

@@ -141,9 +141,19 @@
     });
 
     const legacyImg = new Image();
-    legacyImg.crossOrigin = 'anonymous';
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      legacyImg.crossOrigin = 'anonymous';
+    }
     let legacyLoaded = false;
+    let legacyFailed = false;
+    let modelMounted = false;
     let lastDrawnOffset = -9999;
+
+    function markReadyIfComplete() {
+      if (modelMounted && (legacyLoaded || legacyFailed)) {
+        canvas.classList.add('is-ready');
+      }
+    }
 
     function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
@@ -218,6 +228,11 @@
       legacyLoaded = true;
       lastDrawnOffset = -9999;
       drawLegacyScreen(0);
+      markReadyIfComplete();
+    };
+    legacyImg.onerror = () => {
+      legacyFailed = true;
+      markReadyIfComplete();
     };
     legacyImg.src = './assets/g123/case/legacy-home.webp';
 
@@ -297,8 +312,9 @@
       });
       phonePivot.add(clone);
       phonePivot.visible = true;
-      canvas.classList.add('is-ready');
+      modelMounted = true;
       state.mounted = true;
+      markReadyIfComplete();
     }
 
     const gltfLoader = new THREE.GLTFLoader();
