@@ -3804,6 +3804,17 @@
       .dd-edge-label--converge { transform: rotate(45deg) !important; }
     }
   </style>
+  <link rel="stylesheet" href="./assets/shared/site-loader.css?v=1" />
+  <script>
+    window.__SITE_LOADER_CONFIG__ = {
+      videos: ['#heroBgIntroVideo', '#heroBgVideo'],
+      waitForReadyClass: ['#legacyHoleCanvas', '#productHoleCanvas'],
+      replayIntroVideo: '#heroBgIntroVideo',
+      maxWaitMs: 7500,
+      minShowMs: 560
+    };
+  </script>
+  <script src="./assets/shared/site-loader.js?v=1"></script>
 </head>
 <body>
   <canvas id="bgDotField" aria-hidden="true"></canvas>

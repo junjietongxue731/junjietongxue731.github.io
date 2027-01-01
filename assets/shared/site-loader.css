@@ -1,0 +1,134 @@
+/* Amaterasu-inspired Abyss Blue Loading Screen (Shared across portfolio case pages) */
+html.is-site-loading,
+html.is-site-loading body {
+  overflow: hidden !important;
+  height: 100% !important;
+  overscroll-behavior: none;
+}
+
+.site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 52% 44%, rgba(44, 96, 152, 0.52) 0%, rgba(24, 57, 105, 0.72) 38%, rgba(10, 21, 78, 0.96) 76%, #050d34 100%);
+  background-color: #050d34;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.site-loader.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.site-loader__aura {
+  position: absolute;
+  width: min(74vw, 640px);
+  height: min(74vw, 640px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(117, 205, 214, 0.24) 0%, rgba(144, 211, 238, 0.08) 42%, rgba(5, 13, 52, 0) 72%);
+  pointer-events: none;
+  animation: siteLoaderBreath 4.2s ease-in-out infinite;
+}
+
+@keyframes siteLoaderBreath {
+  0%, 100% { transform: scale(0.94); opacity: 0.78; }
+  50%      { transform: scale(1.06); opacity: 1; }
+}
+
+.site-loader__core {
+  position: relative;
+  width: clamp(168px, 22vw, 228px);
+  height: clamp(168px, 22vw, 228px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+}
+
+.site-loader.is-leaving .site-loader__core {
+  transform: scale(1.08);
+  opacity: 0;
+}
+
+.site-loader__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.site-loader__ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1;
+}
+
+.site-loader__ring-progress {
+  fill: none;
+  stroke: url(#siteLoaderGrad);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.14s linear;
+}
+
+.site-loader__orbit {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px solid rgba(144, 211, 238, 0.12);
+  animation: siteLoaderSpin 14s linear infinite;
+  pointer-events: none;
+}
+
+.site-loader__orbit::after {
+  content: '';
+  position: absolute;
+  top: -2.5px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: #90d3ee;
+  box-shadow: 0 0 12px rgba(144, 211, 238, 0.9);
+}
+
+@keyframes siteLoaderSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.site-loader__percent {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.site-loader__num {
+  font-size: clamp(38px, 5vw, 54px);
+  font-weight: 200;
+}
+
+.site-loader__unit {
+  font-size: clamp(14px, 1.8vw, 18px);
+  font-weight: 300;
+  color: rgba(144, 211, 238, 0.84);
+  margin-left: 3px;
+}
