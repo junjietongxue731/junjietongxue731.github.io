@@ -4637,7 +4637,7 @@
       filter: none !important;
     }
 
-    /* Native mobile portrait rotate-to-landscape prompt (zero rotated iframe overhead) */
+    /* Native mobile landscape lock & desktop-preferred prompt (zero rotated iframe overhead) */
     .rotate-hint-overlay {
       position: fixed;
       inset: 0;
@@ -4646,7 +4646,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 20px;
+      gap: 18px;
       padding: 32px;
       background: radial-gradient(circle at 50% 35%, #0c2d4a 0%, #061b2e 78%);
       color: #f4f7fb;
@@ -4661,6 +4661,9 @@
       height: 52px;
       color: rgba(255, 255, 255, 0.9);
     }
+    .rotate-hint-icon--phone {
+      animation: rotateHintTilt 2.4s ease-in-out infinite;
+    }
     @keyframes rotateHintTilt {
       0%, 18%   { transform: rotate(0deg); }
       48%, 72%  { transform: rotate(-90deg); }
@@ -4673,17 +4676,18 @@
       letter-spacing: 0.02em;
     }
     .rotate-hint-desc {
-      margin: -10px 0 6px;
+      margin: -8px 0 4px;
       font-size: 13px;
-      color: rgba(244, 247, 251, 0.62);
+      line-height: 1.6;
+      color: rgba(244, 247, 251, 0.64);
     }
     .rotate-hint-skip {
       margin-top: 8px;
-      padding: 10px 22px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 10px 26px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      color: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.92);
       font-size: 13px;
       cursor: pointer;
     }
@@ -4704,26 +4708,65 @@
       const overlay = document.createElement('div');
       overlay.className = 'rotate-hint-overlay';
       overlay.id = 'rotateHintOverlay';
-      overlay.innerHTML = `
-        <svg class="rotate-hint-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="6" y="10" width="36" height="24" rx="3"></rect>
-          <line x1="18" y1="39" x2="30" y2="39"></line>
-          <line x1="24" y1="34" x2="24" y2="39"></line>
-        </svg>
-        <p class="rotate-hint-title">建议使用电脑端访问</p>
-        <p class="rotate-hint-desc">以获得最佳交互动效与完整作品体验；移动端请关闭竖屏锁定并横屏浏览</p>
-      `;
       document.body.appendChild(overlay);
 
-      function syncRotateHint() {
-        const w = window.innerWidth || document.documentElement.clientWidth;
-        const h = window.innerHeight || document.documentElement.clientHeight;
-        overlay.classList.toggle('is-visible', h > w);
+      let ackDesktopHint = false;
+      try { ackDesktopHint = sessionStorage.getItem('ackDesktopHint') === '1'; } catch {}
+
+      function tryLockLandscape() {
+        try {
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch {}
       }
 
-      syncRotateHint();
-      window.addEventListener('resize', syncRotateHint, { passive: true });
-      window.addEventListener('orientationchange', () => setTimeout(syncRotateHint, 80), { passive: true });
+      function renderOverlay() {
+        const w = window.innerWidth || document.documentElement.clientWidth;
+        const h = window.innerHeight || document.documentElement.clientHeight;
+        const isPortrait = h > w;
+
+        // Stage 1: First entry on mobile -> "电脑预览更佳" + "继续浏览" button
+        if (!ackDesktopHint) {
+          overlay.innerHTML = `
+            <svg class="rotate-hint-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="10" width="36" height="24" rx="3"></rect>
+              <line x1="18" y1="39" x2="30" y2="39"></line>
+              <line x1="24" y1="34" x2="24" y2="39"></line>
+            </svg>
+            <p class="rotate-hint-title">电脑预览更佳</p>
+            <p class="rotate-hint-desc">完整动效与交互为桌面端设计，移动端将锁定横屏展示</p>
+            <button type="button" class="rotate-hint-skip" id="rotateHintContinue">继续浏览</button>
+          `;
+          overlay.classList.add('is-visible');
+          overlay.querySelector('#rotateHintContinue').addEventListener('click', () => {
+            ackDesktopHint = true;
+            try { sessionStorage.setItem('ackDesktopHint', '1'); } catch {}
+            tryLockLandscape();
+            renderOverlay();
+          });
+          return;
+        }
+
+        // Stage 2: Enforce landscape-only viewing on mobile
+        if (isPortrait) {
+          overlay.innerHTML = `
+            <svg class="rotate-hint-icon rotate-hint-icon--phone" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="14" y="6" width="20" height="36" rx="4"></rect>
+              <line x1="22" y1="36" x2="26" y2="36"></line>
+            </svg>
+            <p class="rotate-hint-title">请横屏浏览</p>
+            <p class="rotate-hint-desc">请关闭竖屏锁定并横向持握手机</p>
+          `;
+          overlay.classList.add('is-visible');
+        } else {
+          overlay.classList.remove('is-visible');
+        }
+      }
+
+      renderOverlay();
+      window.addEventListener('resize', renderOverlay, { passive: true });
+      window.addEventListener('orientationchange', () => setTimeout(renderOverlay, 80), { passive: true });
     })();
   </script>
   <script>
